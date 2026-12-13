@@ -1,0 +1,20 @@
+# Java / Maven
+backend/target/
+*.class
+*.log
+
+# React / Node
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+# Vidéos envoyées en local
+medias/
+backend/medias/
+
+# Éditeurs et système
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
