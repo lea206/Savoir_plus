@@ -1,13 +1,14 @@
 import { ArrowLeft } from 'lucide-react';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { AuthLoginForm } from '../components/auth/AuthLoginForm.tsx';
 import { AuthRegisterForm } from '../components/auth/AuthRegisterForm.tsx';
-import { AuthSkeleton } from '../components/auth/AuthSkeleton.tsx';
 import { LanguageToggle } from '../components/shared/LanguageToggle.tsx';
 import { ThemeToggle } from '../components/shared/ThemeToggle.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useLanguage } from '../context/LanguageContext.tsx';
-import type { TaxonomyBundle, UserPublic } from '../types.ts';
+import { getClassesForCycle, getCyclesForSystem, systemesEducatifs } from '../data/niveaux.ts';
+import { backendUrl, isBackendConfigured, localLogin, localRegister } from '../services/localAuth.ts';
+import type { UserPublic } from '../types.ts';
 
 interface AuthPageProps {
   onNavigate: (path: string) => void;
@@ -15,12 +16,19 @@ interface AuthPageProps {
 
 type AuthTab = 'connexion' | 'inscription';
 
+async function lireJsonBackend<T>(reponse: Response): Promise<T> {
+  const texte = await reponse.text();
+  try {
+    return JSON.parse(texte) as T;
+  } catch {
+    throw new Error(`Réponse JSON invalide du serveur (HTTP ${reponse.status}).`);
+  }
+}
+
 export function AuthPage({ onNavigate }: AuthPageProps) {
   const { setSession } = useAuth();
   const { t } = useLanguage();
   const [tab, setTab] = useState<AuthTab>('connexion');
-  const [loadingInit, setLoadingInit] = useState(true);
-  const [taxonomy, setTaxonomy] = useState<TaxonomyBundle | null>(null);
 
   const [courriel, setCourriel] = useState('');
   const [motDePasse, setMotDePasse] = useState('');
@@ -28,89 +36,56 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
 
   const [prenom, setPrenom] = useState('');
   const [nom, setNom] = useState('');
-  const [systemeId, setSystemeId] = useState('sys-fr');
-  const [cycleId, setCycleId] = useState('cyc-fr-1');
-  const [classeId, setClasseId] = useState('cls-6e');
+  const [systemeId, setSystemeId] = useState('');
+  const [cycleId, setCycleId] = useState('');
+  const [classeId, setClasseId] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    const timer = window.setTimeout(async () => {
-      try {
-        const taxRes = await fetch('/api/catalogue/taxonomie');
-        const taxJson = (await taxRes.json()) as TaxonomyBundle;
-        if (active) {
-          setTaxonomy(taxJson);
-          const firstSys = taxJson.systemes[0]?.id || 'sys-fr';
-          const firstCyc =
-            taxJson.cycles.find((cy) => cy.systemeId === firstSys)?.id ||
-            taxJson.cycles[0]?.id ||
-            'cyc-fr-1';
-          const firstCls =
-            taxJson.classes.find((c) => c.cycleId === firstCyc)?.id ||
-            taxJson.classes[0]?.id ||
-            'cls-6e';
-          setSystemeId(firstSys);
-          setCycleId(firstCyc);
-          setClasseId(firstCls);
-        }
-      } finally {
-        if (active) setLoadingInit(false);
-      }
-    }, 240);
-    return () => {
-      active = false;
-      window.clearTimeout(timer);
-    };
-  }, []);
+  const availableCycles = useMemo(() => getCyclesForSystem(systemeId), [systemeId]);
+  const availableClasses = useMemo(() => getClassesForCycle(cycleId), [cycleId]);
 
-  const availableCycles = useMemo(() => {
-    if (!taxonomy) return [];
-    return taxonomy.cycles.filter((c) => c.systemeId === systemeId);
-  }, [taxonomy, systemeId]);
+  const handleSystemChange = (nextSystemeId: string) => {
+    setSystemeId(nextSystemeId);
+    setCycleId('');
+    setClasseId('');
+  };
 
-  useEffect(() => {
-    if (availableCycles.length > 0 && !availableCycles.some((c) => c.id === cycleId)) {
-      setCycleId(availableCycles[0].id);
-    }
-  }, [availableCycles, cycleId]);
-
-  const availableClasses = useMemo(() => {
-    if (!taxonomy) return [];
-    return taxonomy.classes.filter((cls) => cls.cycleId === cycleId);
-  }, [taxonomy, cycleId]);
-
-  useEffect(() => {
-    if (availableClasses.length > 0 && !availableClasses.some((c) => c.id === classeId)) {
-      setClasseId(availableClasses[0].id);
-    }
-  }, [availableClasses, classeId]);
-
-  if (loadingInit) {
-    return <AuthSkeleton />;
-  }
+  const handleCycleChange = (nextCycleId: string) => {
+    setCycleId(nextCycleId);
+    setClasseId('');
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSubmitting(true);
     try {
-      const res = await fetch('/api/auth/connexion', {
+      if (!isBackendConfigured()) {
+        const result = localLogin(courriel, motDePasse);
+        setSession(result.token, result.user);
+        onNavigate(result.user.role === 'admin' ? '/admin' : '/app');
+        return;
+      }
+
+      const res = await fetch(backendUrl('/api/auth/connexion'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ courriel, motDePasse }),
       });
-      const json = (await res.json()) as { token?: string; user?: UserPublic; error?: string };
+      const json = await lireJsonBackend<{ token?: string; user?: UserPublic; error?: string }>(res);
       if (!res.ok || !json.token || !json.user) {
         setError(json.error || t.auth.loginError);
         return;
       }
       setSession(json.token, json.user);
-      onNavigate('/app');
-    } catch {
-      setError(t.auth.networkError);
+      onNavigate(json.user.role === 'admin' ? '/admin' : '/app');
+    } catch (err) {
+      const message = (err as Error).message;
+      setError(isBackendConfigured()
+        ? (message.startsWith('Réponse JSON invalide') ? message : t.auth.networkError)
+        : message);
     } finally {
       setSubmitting(false);
     }
@@ -125,20 +100,30 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
     }
     setSubmitting(true);
     try {
-      const res = await fetch('/api/auth/inscription', {
+      if (!isBackendConfigured()) {
+        const result = localRegister({ prenom, nom, courriel, motDePasse, classeId });
+        setSession(result.token, result.user);
+        onNavigate('/app');
+        return;
+      }
+
+      const res = await fetch(backendUrl('/api/auth/inscription'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nom, prenom, courriel, motDePasse, classeId }),
       });
-      const json = (await res.json()) as { token?: string; user?: UserPublic; error?: string };
+      const json = await lireJsonBackend<{ token?: string; user?: UserPublic; error?: string }>(res);
       if (!res.ok || !json.token || !json.user) {
         setError(json.error || t.auth.registerError);
         return;
       }
       setSession(json.token, json.user);
       onNavigate('/app');
-    } catch {
-      setError(t.auth.networkRegisterError);
+    } catch (err) {
+      const message = (err as Error).message;
+      setError(isBackendConfigured()
+        ? (message.startsWith('Réponse JSON invalide') ? message : t.auth.networkRegisterError)
+        : message);
     } finally {
       setSubmitting(false);
     }
@@ -197,6 +182,12 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
           </div>
 
           <div className="mx-auto w-full max-w-[340px] my-auto">
+            <img
+              src="/assets/aistudio/Gemini_Generated_Image_a5f43a0e517b3496_715406b5.jpeg"
+              alt={t.auth.imageAlt}
+              referrerPolicy="no-referrer"
+              className="lg:hidden mb-5 h-32 w-full rounded-xl object-cover object-center"
+            />
 
             <div className="grid grid-cols-2 gap-1 rounded-xl bg-neutral-100 dark:bg-[#0B0E14] p-1 mb-6">
               <button
@@ -256,7 +247,7 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                 systemeId={systemeId}
                 cycleId={cycleId}
                 classeId={classeId}
-                systemes={taxonomy?.systemes || []}
+                systemes={systemesEducatifs}
                 cycles={availableCycles}
                 classes={availableClasses}
                 submitting={submitting}
@@ -265,8 +256,8 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                 onChangeNom={setNom}
                 onChangeCourriel={setCourriel}
                 onChangeMotDePasse={setMotDePasse}
-                onChangeSystemeId={setSystemeId}
-                onChangeCycleId={setCycleId}
+                onChangeSystemeId={handleSystemChange}
+                onChangeCycleId={handleCycleChange}
                 onChangeClasseId={setClasseId}
                 onSubmit={handleRegister}
               />

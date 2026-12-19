@@ -8,6 +8,12 @@ import { LessonPlayerPage } from './pages/LessonPlayerPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { StudentWorkspacePage } from './pages/StudentWorkspacePage.tsx';
 import { VitrinePage } from './pages/VitrinePage.tsx';
+import { AdminDashboardPage } from './pages/AdminDashboardPage.tsx';
+import { AdminSubscriptionsPage } from './pages/AdminSubscriptionsPage.tsx';
+import { AdminLessonsPage } from './pages/AdminLessonsPage.tsx';
+import { AdminUsersPage } from './pages/AdminUsersPage.tsx';
+import { AdminTaxonomyPage } from './pages/AdminTaxonomyPage.tsx';
+import { AdminCommentsPage } from './pages/AdminCommentsPage.tsx';
 
 function RouterView() {
   const { user, token } = useAuth();
@@ -31,12 +37,39 @@ function RouterView() {
 
   const cleanPath = path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
 
+  useEffect(() => {
+    if (!user) return;
+
+    if (user.role === 'admin') {
+      if (cleanPath === '/connexion' || cleanPath.startsWith('/app')) {
+        navigate('/admin');
+      }
+      return;
+    }
+
+    if (user.role === 'eleve' && cleanPath.startsWith('/admin')) {
+      navigate('/app');
+    }
+  }, [cleanPath, navigate, user]);
+
   if (cleanPath === '/') {
     return <VitrinePage onNavigate={navigate} />;
   }
 
   if (cleanPath === '/connexion') {
+    if (user?.role === 'admin') return null;
     return <AuthPage onNavigate={navigate} />;
+  }
+
+  if (cleanPath.startsWith('/admin')) {
+    if (!user || !token) return <AuthPage onNavigate={navigate} />;
+    if (user.role === 'eleve') return null;
+    if (cleanPath === '/admin') return <AdminDashboardPage onNavigate={navigate} />;
+    if (cleanPath === '/admin/abonnements') return <AdminSubscriptionsPage onNavigate={navigate} />;
+    if (cleanPath === '/admin/lecons') return <AdminLessonsPage onNavigate={navigate} />;
+    if (cleanPath === '/admin/utilisateurs') return <AdminUsersPage onNavigate={navigate} />;
+    if (cleanPath === '/admin/taxonomie') return <AdminTaxonomyPage onNavigate={navigate} />;
+    if (cleanPath === '/admin/commentaires') return <AdminCommentsPage onNavigate={navigate} />;
   }
 
   const workspaceRoutes: Record<string, StudentSection> = {
@@ -49,6 +82,7 @@ function RouterView() {
 
   if (cleanPath in workspaceRoutes) {
     if (!user || !token) return <AuthPage onNavigate={navigate} />;
+    if (user.role === 'admin') return null;
     return <StudentWorkspacePage section={workspaceRoutes[cleanPath]} onNavigate={navigate} />;
   }
 
