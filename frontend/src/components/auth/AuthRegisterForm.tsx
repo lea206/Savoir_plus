@@ -68,7 +68,7 @@ export function AuthRegisterForm({
               required
               value={prenom}
               onChange={(e) => onChangePrenom(e.target.value)}
-              placeholder="Brice"
+              placeholder={t.auth.firstNamePlaceholder}
               className={inputClass}
             />
           </div>
@@ -81,7 +81,7 @@ export function AuthRegisterForm({
               required
               value={nom}
               onChange={(e) => onChangeNom(e.target.value)}
-              placeholder="Tchoumi"
+              placeholder={t.auth.lastNamePlaceholder}
               className={inputClass}
             />
           </div>
