@@ -1,0 +1,6 @@
+{
+  "name": "Savoir+",
+  "description": "Plateforme de streaming éducatif organisée par système éducatif, cycle, classe, matière et chapitre.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
