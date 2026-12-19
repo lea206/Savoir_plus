@@ -110,6 +110,9 @@ export function AuthRegisterForm({
             onChange={(e) => onChangeSystemeId(e.target.value)}
             className={inputClass}
           >
+            <option value="" disabled>
+              {t.auth.selectSystemPlaceholder}
+            </option>
             {systemes.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.nom}
@@ -125,9 +128,13 @@ export function AuthRegisterForm({
             </label>
             <select
               value={cycleId}
+              disabled={!systemeId}
               onChange={(e) => onChangeCycleId(e.target.value)}
               className={inputClass}
             >
+              <option value="" disabled>
+                {t.auth.selectCyclePlaceholder}
+              </option>
               {cycles.map((cy) => (
                 <option key={cy.id} value={cy.id}>
                   {cy.nom}
@@ -141,9 +148,13 @@ export function AuthRegisterForm({
             </label>
             <select
               value={classeId}
+              disabled={!cycleId}
               onChange={(e) => onChangeClasseId(e.target.value)}
               className={inputClass}
             >
+              <option value="" disabled>
+                {t.auth.selectClassPlaceholder}
+              </option>
               {classes.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.nom}

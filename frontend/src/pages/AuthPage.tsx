@@ -1,13 +1,14 @@
 import { ArrowLeft } from 'lucide-react';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { AuthLoginForm } from '../components/auth/AuthLoginForm.tsx';
 import { AuthRegisterForm } from '../components/auth/AuthRegisterForm.tsx';
-import { AuthSkeleton } from '../components/auth/AuthSkeleton.tsx';
 import { LanguageToggle } from '../components/shared/LanguageToggle.tsx';
 import { ThemeToggle } from '../components/shared/ThemeToggle.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useLanguage } from '../context/LanguageContext.tsx';
-import type { TaxonomyBundle, UserPublic } from '../types.ts';
+import { getClassesForCycle, getCyclesForSystem, systemesEducatifs } from '../data/niveaux.ts';
+import { backendUrl, isBackendConfigured, localLogin, localRegister } from '../services/localAuth.ts';
+import type { UserPublic } from '../types.ts';
 
 interface AuthPageProps {
   onNavigate: (path: string) => void;
@@ -19,8 +20,6 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
   const { setSession } = useAuth();
   const { t } = useLanguage();
   const [tab, setTab] = useState<AuthTab>('connexion');
-  const [loadingInit, setLoadingInit] = useState(true);
-  const [taxonomy, setTaxonomy] = useState<TaxonomyBundle | null>(null);
 
   const [courriel, setCourriel] = useState('');
   const [motDePasse, setMotDePasse] = useState('');
@@ -28,76 +27,40 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
 
   const [prenom, setPrenom] = useState('');
   const [nom, setNom] = useState('');
-  const [systemeId, setSystemeId] = useState('sys-fr');
-  const [cycleId, setCycleId] = useState('cyc-fr-1');
-  const [classeId, setClasseId] = useState('cls-6e');
+  const [systemeId, setSystemeId] = useState('');
+  const [cycleId, setCycleId] = useState('');
+  const [classeId, setClasseId] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    const timer = window.setTimeout(async () => {
-      try {
-        const taxRes = await fetch('/api/catalogue/taxonomie');
-        const taxJson = (await taxRes.json()) as TaxonomyBundle;
-        if (active) {
-          setTaxonomy(taxJson);
-          const firstSys = taxJson.systemes[0]?.id || 'sys-fr';
-          const firstCyc =
-            taxJson.cycles.find((cy) => cy.systemeId === firstSys)?.id ||
-            taxJson.cycles[0]?.id ||
-            'cyc-fr-1';
-          const firstCls =
-            taxJson.classes.find((c) => c.cycleId === firstCyc)?.id ||
-            taxJson.classes[0]?.id ||
-            'cls-6e';
-          setSystemeId(firstSys);
-          setCycleId(firstCyc);
-          setClasseId(firstCls);
-        }
-      } finally {
-        if (active) setLoadingInit(false);
-      }
-    }, 240);
-    return () => {
-      active = false;
-      window.clearTimeout(timer);
-    };
-  }, []);
+  const availableCycles = useMemo(() => getCyclesForSystem(systemeId), [systemeId]);
+  const availableClasses = useMemo(() => getClassesForCycle(cycleId), [cycleId]);
 
-  const availableCycles = useMemo(() => {
-    if (!taxonomy) return [];
-    return taxonomy.cycles.filter((c) => c.systemeId === systemeId);
-  }, [taxonomy, systemeId]);
+  const handleSystemChange = (nextSystemeId: string) => {
+    setSystemeId(nextSystemeId);
+    setCycleId('');
+    setClasseId('');
+  };
 
-  useEffect(() => {
-    if (availableCycles.length > 0 && !availableCycles.some((c) => c.id === cycleId)) {
-      setCycleId(availableCycles[0].id);
-    }
-  }, [availableCycles, cycleId]);
-
-  const availableClasses = useMemo(() => {
-    if (!taxonomy) return [];
-    return taxonomy.classes.filter((cls) => cls.cycleId === cycleId);
-  }, [taxonomy, cycleId]);
-
-  useEffect(() => {
-    if (availableClasses.length > 0 && !availableClasses.some((c) => c.id === classeId)) {
-      setClasseId(availableClasses[0].id);
-    }
-  }, [availableClasses, classeId]);
-
-  if (loadingInit) {
-    return <AuthSkeleton />;
-  }
+  const handleCycleChange = (nextCycleId: string) => {
+    setCycleId(nextCycleId);
+    setClasseId('');
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSubmitting(true);
     try {
-      const res = await fetch('/api/auth/connexion', {
+      if (!isBackendConfigured()) {
+        const result = localLogin(courriel, motDePasse);
+        setSession(result.token, result.user);
+        onNavigate('/app');
+        return;
+      }
+
+      const res = await fetch(backendUrl('/api/auth/connexion'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ courriel, motDePasse }),
@@ -109,8 +72,8 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
       }
       setSession(json.token, json.user);
       onNavigate('/app');
-    } catch {
-      setError(t.auth.networkError);
+    } catch (err) {
+      setError(isBackendConfigured() ? t.auth.networkError : (err as Error).message);
     } finally {
       setSubmitting(false);
     }
@@ -125,7 +88,14 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
     }
     setSubmitting(true);
     try {
-      const res = await fetch('/api/auth/inscription', {
+      if (!isBackendConfigured()) {
+        const result = localRegister({ prenom, nom, courriel, motDePasse, classeId });
+        setSession(result.token, result.user);
+        onNavigate('/app');
+        return;
+      }
+
+      const res = await fetch(backendUrl('/api/auth/inscription'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nom, prenom, courriel, motDePasse, classeId }),
@@ -137,8 +107,8 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
       }
       setSession(json.token, json.user);
       onNavigate('/app');
-    } catch {
-      setError(t.auth.networkRegisterError);
+    } catch (err) {
+      setError(isBackendConfigured() ? t.auth.networkRegisterError : (err as Error).message);
     } finally {
       setSubmitting(false);
     }
@@ -197,7 +167,6 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
           </div>
 
           <div className="mx-auto w-full max-w-[340px] my-auto">
-
             <div className="grid grid-cols-2 gap-1 rounded-xl bg-neutral-100 dark:bg-[#0B0E14] p-1 mb-6">
               <button
                 type="button"
@@ -256,7 +225,7 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                 systemeId={systemeId}
                 cycleId={cycleId}
                 classeId={classeId}
-                systemes={taxonomy?.systemes || []}
+                systemes={systemesEducatifs}
                 cycles={availableCycles}
                 classes={availableClasses}
                 submitting={submitting}
@@ -265,8 +234,8 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                 onChangeNom={setNom}
                 onChangeCourriel={setCourriel}
                 onChangeMotDePasse={setMotDePasse}
-                onChangeSystemeId={setSystemeId}
-                onChangeCycleId={setCycleId}
+                onChangeSystemeId={handleSystemChange}
+                onChangeCycleId={handleCycleChange}
                 onChangeClasseId={setClasseId}
                 onSubmit={handleRegister}
               />
