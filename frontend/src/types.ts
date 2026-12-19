@@ -1,4 +1,4 @@
-export type UserRole = 'eleve';
+export type UserRole = 'eleve' | 'admin';
 
 export interface SystemeEducatif {
   id: string;
