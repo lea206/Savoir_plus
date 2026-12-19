@@ -1,0 +1,130 @@
+{
+  "titre": "Savoir+",
+  "slogan": "Apprendre aujourd’hui, réussir demain",
+  "description": "Une plateforme éducative conçue pour accompagner les élèves dans leurs révisions, leurs exercices et la préparation de leurs examens.",
+  "hero": {
+    "titre": "Progressez à votre rythme",
+    "soustitre": "Retrouvez des cours, des exercices corrigés et un suivi personnalisé pour chaque niveau.",
+    "appelAction": "Découvrir les formations"
+  },
+  "statistiques": [
+    { "valeur": "120+", "libelle": "cours disponibles" },
+    { "valeur": "45", "libelle": "enseignants" },
+    { "valeur": "98%", "libelle": "élèves satisfaits" }
+  ],
+  "formations": [
+    {
+      "id": 1,
+      "titre": "Mathématiques",
+      "niveau": "Secondaire",
+      "description": "Algèbre, géométrie, statistiques et préparation aux examens.",
+      "nombreCours": 38
+    },
+    {
+      "id": 2,
+      "titre": "Physique-Chimie",
+      "niveau": "Secondaire",
+      "description": "Cours illustrés, expériences guidées et exercices corrigés.",
+      "nombreCours": 32
+    },
+    {
+      "id": 3,
+      "titre": "Programmation web",
+      "niveau": "Université",
+      "description": "HTML, CSS, JavaScript, React et développement d’API.",
+      "nombreCours": 24
+    }
+  ],
+  "temoignages": [
+    {
+      "nom": "Claire N.",
+      "role": "Élève en Terminale",
+      "message": "Les exercices corrigés m’ont aidée à mieux comprendre mes erreurs avant les examens."
+    },
+    {
+      "nom": "Junior M.",
+      "role": "Étudiant en informatique",
+      "message": "Les cours sont clairs, structurés et faciles à reprendre à mon rythme."
+    }
+  ],
+  "contact": {
+    "email": "contact@savoirplus.cm",
+    "telephone": "+237 6 90 00 00 00"
+  },
+  "taxonomie": {
+    "systemes": [
+      { "id": "sys-fr", "nom": "Francophone" },
+      { "id": "sys-en", "nom": "Anglophone" }
+    ],
+    "cycles": [
+      { "id": "cyc-fr-1", "nom": "Premier cycle", "ordre": 1, "systemeId": "sys-fr" },
+      { "id": "cyc-fr-2", "nom": "Second cycle", "ordre": 2, "systemeId": "sys-fr" },
+      { "id": "cyc-en-1", "nom": "First Cycle", "ordre": 1, "systemeId": "sys-en" },
+      { "id": "cyc-en-2", "nom": "Second Cycle", "ordre": 2, "systemeId": "sys-en" }
+    ],
+    "classes": [
+      { "id": "cls-6e", "nom": "6e", "ordre": 1, "cycleId": "cyc-fr-1" },
+      { "id": "cls-5e", "nom": "5e", "ordre": 2, "cycleId": "cyc-fr-1" },
+      { "id": "cls-4e", "nom": "4e", "ordre": 3, "cycleId": "cyc-fr-1" },
+      { "id": "cls-3e", "nom": "3e", "ordre": 4, "cycleId": "cyc-fr-1" },
+      { "id": "cls-2nde", "nom": "2nde", "ordre": 5, "cycleId": "cyc-fr-2" },
+      { "id": "cls-1ere", "nom": "1ère", "ordre": 6, "cycleId": "cyc-fr-2" },
+      { "id": "cls-tle", "nom": "Terminale", "ordre": 7, "cycleId": "cyc-fr-2" },
+      { "id": "cls-f1", "nom": "Form 1", "ordre": 8, "cycleId": "cyc-en-1" },
+      { "id": "cls-f2", "nom": "Form 2", "ordre": 9, "cycleId": "cyc-en-1" },
+      { "id": "cls-f3", "nom": "Form 3", "ordre": 10, "cycleId": "cyc-en-1" },
+      { "id": "cls-f4", "nom": "Form 4", "ordre": 11, "cycleId": "cyc-en-1" },
+      { "id": "cls-f5", "nom": "Form 5", "ordre": 12, "cycleId": "cyc-en-1" },
+      { "id": "cls-ls", "nom": "Lower Sixth", "ordre": 13, "cycleId": "cyc-en-2" },
+      { "id": "cls-us", "nom": "Upper Sixth", "ordre": 14, "cycleId": "cyc-en-2" }
+    ],
+    "matieres": [
+      { "id": "mat-6e-math", "nom": "Mathématiques", "classeId": "cls-6e" },
+      { "id": "mat-6e-phys", "nom": "Physique", "classeId": "cls-6e" },
+      { "id": "mat-5e-phys", "nom": "Physique", "classeId": "cls-5e" },
+      { "id": "mat-3e-math", "nom": "Mathématiques", "classeId": "cls-3e" },
+      { "id": "mat-tle-math", "nom": "Mathématiques", "classeId": "cls-tle" },
+      { "id": "mat-tle-phys", "nom": "Physique", "classeId": "cls-tle" },
+      { "id": "mat-tle-fran", "nom": "Français", "classeId": "cls-tle" },
+      { "id": "mat-f5-phys", "nom": "Physics", "classeId": "cls-f5" },
+      { "id": "mat-ls-math", "nom": "Mathematics", "classeId": "cls-ls" },
+      { "id": "mat-us-math", "nom": "Mathematics", "classeId": "cls-us" },
+      { "id": "mat-us-phys", "nom": "Physics", "classeId": "cls-us" }
+    ],
+    "chapitres": [
+      { "id": "chap-6e-p1", "titre": "États de la matière et mesures de volume", "ordre": 1, "matiereId": "mat-6e-phys" },
+      { "id": "chap-5e-p1", "titre": "Circuits électriques simples en série", "ordre": 1, "matiereId": "mat-5e-phys" },
+      { "id": "chap-3e-m1", "titre": "Théorème de Pythagore et Thalès", "ordre": 1, "matiereId": "mat-3e-math" },
+      { "id": "chap-tle-p1", "titre": "Cinématique et lois de Newton", "ordre": 1, "matiereId": "mat-tle-phys" },
+      { "id": "chap-tle-f1", "titre": "Dissertation littéraire : problématique et plan", "ordre": 1, "matiereId": "mat-tle-fran" },
+      { "id": "chap-f5-p1", "titre": "Current Electricity & Ohm’s Law (GCE O-Level)", "ordre": 1, "matiereId": "mat-f5-phys" },
+      { "id": "chap-ls-m1", "titre": "Polynomials, Matrices & Vectors", "ordre": 1, "matiereId": "mat-ls-math" },
+      { "id": "chap-us-m1", "titre": "Differential Equations & Integration", "ordre": 1, "matiereId": "mat-us-math" },
+      { "id": "chap-us-p1", "titre": "Electromagnetic Induction & AC Circuits", "ordre": 1, "matiereId": "mat-us-phys" }
+    ]
+  },
+  "apercuLecons": [
+    {
+      "id": "lec-5e-4", "titre": "Schématiser un circuit électrique en série", "description": "Symboles normalisés, sens du courant et rôle de l’interrupteur.", "fichierVideo": "", "miniature": "/assets/aistudio/Gemini_Generated_Image_ecf9ea59def5ad20_9cb0cfe9.jpeg", "duree": 30, "statut": "publiee", "reserveeAbonnes": false, "dateCreation": "2026-12-17T17:29:36.599Z", "datePublication": "2026-12-18T17:29:36.599Z", "nombreVues": 128, "chapitreId": "chap-5e-p1", "auteur": "Prof. Claire Atangana", "chapitreTitre": "Circuits électriques simples en série", "matiereId": "mat-5e-phys", "matiereNom": "Physique", "classeId": "cls-5e", "classeNom": "5e", "cycleId": "cyc-fr-1", "cycleNom": "Premier cycle", "systemeId": "sys-fr", "systemeNom": "Francophone", "likesCount": 0, "likedByMe": false, "inWatchLater": false, "progression": null, "lockedForUser": false
+    },
+    {
+      "id": "lec-tle-2", "titre": "Deuxième loi de Newton et mouvement sur plan incliné", "description": "Bilan des forces, projection sur repère et accélération du centre d’inertie.", "fichierVideo": "", "miniature": "/assets/aistudio/Gemini_Generated_Image_ecf9ea59def5ad20_9cb0cfe9.jpeg", "duree": 30, "statut": "publiee", "reserveeAbonnes": true, "dateCreation": "2026-12-16T17:29:36.599Z", "datePublication": "2026-12-18T17:29:36.599Z", "nombreVues": 274, "chapitreId": "chap-tle-p1", "auteur": "Prof. Claire Atangana", "chapitreTitre": "Cinématique et lois de Newton", "matiereId": "mat-tle-phys", "matiereNom": "Physique", "classeId": "cls-tle", "classeNom": "Terminale", "cycleId": "cyc-fr-2", "cycleNom": "Second cycle", "systemeId": "sys-fr", "systemeNom": "Francophone", "likesCount": 0, "likedByMe": false, "inWatchLater": false, "progression": null, "lockedForUser": true
+    },
+    {
+      "id": "lec-tle-3", "titre": "Rédiger l’introduction de dissertation littéraire", "description": "Amorce, problématique et annonce du plan pour le Baccalauréat.", "fichierVideo": "", "miniature": "/assets/aistudio/Gemini_Generated_Image_a40995b481fc3b1a_3c9007f1.jpeg", "duree": 30, "statut": "publiee", "reserveeAbonnes": true, "dateCreation": "2026-12-17T17:29:36.599Z", "datePublication": "2026-12-18T17:29:36.599Z", "nombreVues": 185, "chapitreId": "chap-tle-f1", "auteur": "Mme Nadine Kamga", "chapitreTitre": "Dissertation littéraire : problématique et plan", "matiereId": "mat-tle-fran", "matiereNom": "Français", "classeId": "cls-tle", "classeNom": "Terminale", "cycleId": "cyc-fr-2", "cycleNom": "Second cycle", "systemeId": "sys-fr", "systemeNom": "Francophone", "likesCount": 0, "likedByMe": false, "inWatchLater": false, "progression": null, "lockedForUser": true
+    },
+    {
+      "id": "lec-f5-2", "titre": "Series & Parallel Resistors for GCE O-Level (Form 5)", "description": "Ohm’s law, potential dividers and electrical power calculations.", "fichierVideo": "", "miniature": "/assets/aistudio/Gemini_Generated_Image_ecf9ea59def5ad20_9cb0cfe9.jpeg", "duree": 30, "statut": "publiee", "reserveeAbonnes": true, "dateCreation": "2026-12-17T17:29:36.599Z", "datePublication": "2026-12-18T17:29:36.599Z", "nombreVues": 77, "chapitreId": "chap-f5-p1", "auteur": "Dr. Grace Tanyi", "chapitreTitre": "Current Electricity & Ohm’s Law (GCE O-Level)", "matiereId": "mat-f5-phys", "matiereNom": "Physics", "classeId": "cls-f5", "classeNom": "Form 5", "cycleId": "cyc-en-1", "cycleNom": "First Cycle", "systemeId": "sys-en", "systemeNom": "Anglophone", "likesCount": 0, "likedByMe": false, "inWatchLater": false, "progression": null, "lockedForUser": true
+    },
+    {
+      "id": "lec-ls-2", "titre": "Determinants, Inverse Matrices & Vectors (Lower Sixth)", "description": "Solving 3x3 linear systems and vector geometry for GCE A-Level.", "fichierVideo": "", "miniature": "/assets/aistudio/Gemini_Generated_Image_194c0db2b9c26022_ff5db1dc.jpeg", "duree": 30, "statut": "publiee", "reserveeAbonnes": true, "dateCreation": "2026-12-17T17:29:36.599Z", "datePublication": "2026-12-18T17:29:36.599Z", "nombreVues": 55, "chapitreId": "chap-ls-m1", "auteur": "Mr. Paul Ngu", "chapitreTitre": "Polynomials, Matrices & Vectors", "matiereId": "mat-ls-math", "matiereNom": "Mathematics", "classeId": "cls-ls", "classeNom": "Lower Sixth", "cycleId": "cyc-en-2", "cycleNom": "Second Cycle", "systemeId": "sys-en", "systemeNom": "Anglophone", "likesCount": 0, "likedByMe": false, "inWatchLater": false, "progression": null, "lockedForUser": true
+    },
+    {
+      "id": "lec-us-1", "titre": "First-Order Differential Equations (Upper Sixth)", "description": "Separable variables and integrating factors for GCE A-Level.", "fichierVideo": "", "miniature": "/assets/aistudio/Gemini_Generated_Image_194c0db2b9c26022_ff5db1dc.jpeg", "duree": 30, "statut": "publiee", "reserveeAbonnes": true, "dateCreation": "2026-12-17T17:29:36.599Z", "datePublication": "2026-12-18T17:29:36.599Z", "nombreVues": 81, "chapitreId": "chap-us-m1", "auteur": "Mr. Paul Ngu", "chapitreTitre": "Differential Equations & Integration", "matiereId": "mat-us-math", "matiereNom": "Mathematics", "classeId": "cls-us", "classeNom": "Upper Sixth", "cycleId": "cyc-en-2", "cycleNom": "Second Cycle", "systemeId": "sys-en", "systemeNom": "Anglophone", "likesCount": 0, "likedByMe": false, "inWatchLater": false, "progression": null, "lockedForUser": true
+    }
+  ],
+  "formules": [
+    { "id": "form-mensuelle", "nom": "Formule Mensuelle", "dureeJours": 30, "montant": 1500, "description": "Accès complet de la 4e à la Terminale et de Form 1 à Upper Sixth pendant 30 jours." },
+    { "id": "form-trimestrielle", "nom": "Formule Trimestrielle", "dureeJours": 90, "montant": 3900, "description": "Idéal pour préparer un trimestre complet ou les examens officiels (BEPC, Probatoire, Bac, GCE)." }
+  ]
+}

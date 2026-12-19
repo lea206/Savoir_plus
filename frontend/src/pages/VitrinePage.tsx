@@ -9,6 +9,8 @@ import { useAuth } from '../context/AuthContext.tsx';
 import { useLanguage } from '../context/LanguageContext.tsx';
 import type { FormuleAbonnement, LeconEnrichie, TaxonomyBundle } from '../types.ts';
 
+const VITRINE_URL = (import.meta.env.VITE_API_URL || '/vitrine.json').trim();
+
 interface VitrineData {
   taxonomie: TaxonomyBundle;
   apercuLecons: LeconEnrichie[];
@@ -24,6 +26,7 @@ export function VitrinePage({ onNavigate }: VitrinePageProps) {
   const { t } = useLanguage();
   const [data, setData] = useState<VitrineData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [selectedClassId, setSelectedClassId] = useState<string>('all');
   const [scrolled, setScrolled] = useState(false);
 
@@ -40,9 +43,21 @@ export function VitrinePage({ onNavigate }: VitrinePageProps) {
     let active = true;
     const timer = window.setTimeout(async () => {
       try {
-        const res = await fetch('/api/vitrine');
-        const json = (await res.json()) as VitrineData;
-        if (active) setData(json);
+        const res = await fetch(VITRINE_URL);
+        if (!res.ok) {
+          throw new Error(`Impossible de charger la vitrine (HTTP ${res.status}).`);
+        }
+
+        const json = await res.json() as VitrineData;
+        if (active) {
+          setData(json);
+          setError(null);
+        }
+      } catch (err) {
+        if (active) {
+          setData(null);
+          setError(err instanceof Error ? err.message : 'Impossible de charger les données de la vitrine.');
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -59,8 +74,28 @@ export function VitrinePage({ onNavigate }: VitrinePageProps) {
     return data.apercuLecons.filter((l) => l.classeId === selectedClassId).slice(0, 6);
   }, [data, selectedClassId]);
 
-  if (loading || !data) {
+  if (loading) {
     return <VitrineSkeleton />;
+  }
+
+  if (error || !data) {
+    return (
+      <main className="min-h-screen bg-[#FAFAFA] dark:bg-[#0B0E14] text-[#111827] dark:text-[#F3F4F6] flex items-center justify-center px-4">
+        <div role="alert" className="max-w-md rounded-2xl border border-red-200 dark:border-red-900 bg-white dark:bg-[#141923] p-6 text-center">
+          <h1 className="text-xl font-bold">La vitrine n’a pas pu être chargée</h1>
+          <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
+            {error || 'Les données de la vitrine sont indisponibles.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-5 rounded-xl bg-neutral-950 px-4 py-2.5 text-sm font-semibold text-white dark:bg-white dark:text-neutral-950 cursor-pointer"
+          >
+            Réessayer
+          </button>
+        </div>
+      </main>
+    );
   }
 
   const handleLessonClick = (lessonId: string) => {
