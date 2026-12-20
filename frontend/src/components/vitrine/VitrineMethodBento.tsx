@@ -32,16 +32,16 @@ export function VitrineMethodBento() {
       foot: t.vitrine.method1Foot,
       icon: BookOpen,
       visual: (
-        <div className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50 dark:bg-[#0B0E14] p-4 space-y-2">
+        <div className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50 dark:bg-[#000000] p-4 space-y-2">
           <div className="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
             <span className="font-mono-num font-semibold text-accent">01</span>
             <span>Francophone / Anglophone</span>
           </div>
-          <div className="flex items-center justify-between rounded-xl bg-white dark:bg-[#141923] px-3 py-2 text-xs font-medium text-neutral-700 dark:text-neutral-300 border border-neutral-200/70 dark:border-neutral-800">
+          <div className="flex items-center justify-between rounded-xl bg-white dark:bg-[#111111] px-3 py-2 text-xs font-medium text-neutral-700 dark:text-neutral-300 border border-neutral-200/70 dark:border-neutral-800">
             <span>{lang === 'en' ? 'Cycle 1 · Form 1' : 'Premier cycle · 6e'}</span>
             <span className="font-mono-num text-accent">→</span>
           </div>
-          <div className="flex items-center justify-between rounded-xl bg-white dark:bg-[#141923] px-3 py-2 text-xs font-medium text-neutral-700 dark:text-neutral-300 border border-neutral-200/70 dark:border-neutral-800">
+          <div className="flex items-center justify-between rounded-xl bg-white dark:bg-[#111111] px-3 py-2 text-xs font-medium text-neutral-700 dark:text-neutral-300 border border-neutral-200/70 dark:border-neutral-800">
             <span>{lang === 'en' ? 'Mathematics · Chapter 1' : 'Mathématiques · Chapitre 1'}</span>
             <span className="font-mono-num text-accent">→</span>
           </div>
@@ -56,7 +56,7 @@ export function VitrineMethodBento() {
       foot: '10s · 90%',
       icon: PlayCircle,
       visual: (
-        <div className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50 dark:bg-[#0B0E14] p-4 flex items-center justify-between gap-4">
+        <div className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50 dark:bg-[#000000] p-4 flex items-center justify-between gap-4">
           <div className="space-y-2 flex-1">
             <div className="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
               <span className="font-mono-num font-semibold text-accent">02</span>
@@ -68,9 +68,10 @@ export function VitrineMethodBento() {
             <p className="text-xs text-neutral-600 dark:text-neutral-400">08:42 / 09:40</p>
           </div>
           <img
-            src="/assets/aistudio/Gemini_Generated_Image_194c0db2b9c26022_ff5db1dc.jpeg"
+            src="/assets/optimized/thumb_2.webp"
             alt={t.vitrine.method2Title}
             loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="h-16 w-16 sm:h-20 sm:w-20 object-contain rounded-xl shrink-0"
           />
@@ -85,12 +86,12 @@ export function VitrineMethodBento() {
       foot: t.vitrine.method3Foot,
       icon: Smartphone,
       visual: (
-        <div className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50 dark:bg-[#0B0E14] p-4 space-y-2.5">
+        <div className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50 dark:bg-[#000000] p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
             <span className="font-mono-num font-semibold text-accent">03</span>
             <span>360px+</span>
           </div>
-          <div className="flex items-center gap-3 rounded-xl bg-white dark:bg-[#141923] px-3 py-2.5 border border-neutral-200/70 dark:border-neutral-800">
+          <div className="flex items-center gap-3 rounded-xl bg-white dark:bg-[#111111] px-3 py-2.5 border border-neutral-200/70 dark:border-neutral-800">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
               <Smartphone className="h-4 w-4" />
             </span>
@@ -110,10 +111,26 @@ export function VitrineMethodBento() {
 
   const maxIndex = slides.length - 1;
 
-  // Smooth spring/lerp animation loop following mouse or finger movement in real time
+  // Smooth spring/lerp animation loop following mouse or finger movement in real time,
+  // paused automatically when scrolled off-screen to save battery on mobile devices.
   useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+
     let rafId = 0;
+    let isVisible = true;
+    const stopLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
     const tick = () => {
+      if (!isVisible) {
+        rafId = 0;
+        return;
+      }
       const diff = targetRef.current - currentRef.current;
       if (Math.abs(diff) > 0.001) {
         currentRef.current += diff * 0.16;
@@ -124,8 +141,32 @@ export function VitrineMethodBento() {
       }
       rafId = window.requestAnimationFrame(tick);
     };
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
+
+    const startLoop = () => {
+      if (!rafId && isVisible) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const observer =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              isVisible = Boolean(entries[0]?.isIntersecting);
+              if (isVisible) startLoop();
+              else stopLoop();
+            },
+            { threshold: 0.05 }
+          )
+        : null;
+
+    if (observer) observer.observe(el);
+    startLoop();
+
+    return () => {
+      stopLoop();
+      observer?.disconnect();
+    };
   }, []);
 
   const clampProgress = (val: number) => Math.max(0, Math.min(maxIndex, val));
@@ -195,7 +236,7 @@ export function VitrineMethodBento() {
         onPointerCancel={handlePointerUpOrCancel}
         onWheel={handleWheel}
         style={{ perspective: '1200px' }}
-        className="relative w-full overflow-hidden rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-gradient-to-b from-neutral-50 to-white dark:from-[#0E131D] dark:to-[#141923] py-8 sm:py-10 select-none touch-pan-y cursor-grab active:cursor-grabbing"
+        className="relative w-full overflow-hidden rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-gradient-to-b from-neutral-50 to-white dark:from-[#080808] dark:to-[#111111] py-8 sm:py-10 select-none touch-pan-y cursor-grab active:cursor-grabbing"
       >
         <div
           style={{ transformStyle: 'preserve-3d' }}
@@ -236,8 +277,8 @@ export function VitrineMethodBento() {
                 }}
                 className={`absolute w-[82%] sm:w-[66%] md:w-[54%] max-w-[520px] rounded-3xl border p-6 sm:p-8 flex flex-col justify-between gap-5 transition-shadow duration-200 ${
                   isFocused
-                    ? 'border-accent/40 bg-white dark:bg-[#141923] shadow-2xl shadow-accent/10'
-                    : 'border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-[#101520]/95 cursor-pointer'
+                    ? 'border-accent/40 bg-white dark:bg-[#111111] shadow-2xl shadow-accent/10'
+                    : 'border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-[#0F0F0F]/95 cursor-pointer'
                 }`}
               >
                 <div className="space-y-2.5">

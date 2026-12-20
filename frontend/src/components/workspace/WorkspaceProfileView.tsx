@@ -83,9 +83,9 @@ export function WorkspaceProfileView({
   );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-12">
+    <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
       {/* Account Profile Form (adapts whole app on save) */}
-      <div className="lg:col-span-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141923] p-6 space-y-5">
+      <div className="lg:col-span-6 space-y-5">
         <div className="flex items-center gap-2.5">
           <User className="h-5 w-5 text-accent" />
           <h2 className="font-display text-lg font-bold text-neutral-950 dark:text-white">
@@ -115,7 +115,7 @@ export function WorkspaceProfileView({
                 required
                 value={profPrenom}
                 onChange={(e) => onChangePrenom(e.target.value)}
-                className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#0B0E14] px-3 py-2 text-sm focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#000000] px-3 py-2 text-sm focus:border-accent focus:outline-none"
               />
             </div>
             <div>
@@ -127,7 +127,7 @@ export function WorkspaceProfileView({
                 required
                 value={profNom}
                 onChange={(e) => onChangeNom(e.target.value)}
-                className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#0B0E14] px-3 py-2 text-sm focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#000000] px-3 py-2 text-sm focus:border-accent focus:outline-none"
               />
             </div>
           </div>
@@ -139,7 +139,7 @@ export function WorkspaceProfileView({
             <select
               value={profSystemeId}
               onChange={(e) => onChangeSystemeId(e.target.value)}
-              className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#0B0E14] px-3 py-2 text-sm focus:border-accent focus:outline-none"
+              className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#000000] px-3 py-2 text-sm focus:border-accent focus:outline-none"
             >
               {taxonomy.systemes.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -157,7 +157,7 @@ export function WorkspaceProfileView({
               <select
                 value={profCycleId}
                 onChange={(e) => onChangeCycleId(e.target.value)}
-                className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#0B0E14] px-3 py-2 text-sm focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#000000] px-3 py-2 text-sm focus:border-accent focus:outline-none"
               >
                 {availableCycles.map((cy) => (
                   <option key={cy.id} value={cy.id}>
@@ -173,7 +173,7 @@ export function WorkspaceProfileView({
               <select
                 value={profClasseId}
                 onChange={(e) => onChangeClasseId(e.target.value)}
-                className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#0B0E14] px-3 py-2 text-sm focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#000000] px-3 py-2 text-sm focus:border-accent focus:outline-none"
               >
                 {availableClasses.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -194,7 +194,7 @@ export function WorkspaceProfileView({
               value={profPass}
               onChange={(e) => onChangePass(e.target.value)}
               placeholder={t.workspace.newPasswordPlaceholder}
-              className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#0B0E14] px-3 py-2 text-sm focus:border-accent focus:outline-none"
+              className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#000000] px-3 py-2 text-sm focus:border-accent focus:outline-none"
             />
           </div>
 
@@ -208,7 +208,7 @@ export function WorkspaceProfileView({
       </div>
 
       {/* Simulated Mobile Money Subscription */}
-      <div className="lg:col-span-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141923] p-6 space-y-5">
+      <div className="lg:col-span-6 border-t border-neutral-200 dark:border-neutral-800 pt-8 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12 space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <CreditCard className="h-5 w-5 text-accent" />
@@ -279,7 +279,7 @@ export function WorkspaceProfileView({
               <select
                 value={momoOp}
                 onChange={(e) => onChangeMomoOp(e.target.value as 'MTN MoMo' | 'Orange Money')}
-                className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#0B0E14] px-3 py-2 text-sm focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#000000] px-3 py-2 text-sm focus:border-accent focus:outline-none"
               >
                 <option value="MTN MoMo">MTN MoMo</option>
                 <option value="Orange Money">Orange Money</option>
@@ -295,7 +295,7 @@ export function WorkspaceProfileView({
                 value={momoPhone}
                 onChange={(e) => onChangeMomoPhone(e.target.value)}
                 placeholder="677123456"
-                className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#0B0E14] px-3 py-2 text-sm font-mono-num focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#000000] px-3 py-2 text-sm font-mono-num focus:border-accent focus:outline-none"
               />
             </div>
           </div>
@@ -315,7 +315,7 @@ export function WorkspaceProfileView({
             {abonnements.map((sub) => (
               <div
                 key={sub.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2.5 text-xs"
+                className="flex items-center justify-between gap-2 border-b border-neutral-100 dark:border-neutral-800/80 py-2.5 text-xs"
               >
                 <div>
                   <p className="font-semibold text-neutral-950 dark:text-white">

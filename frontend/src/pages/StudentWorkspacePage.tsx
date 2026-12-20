@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { StudentSection } from '../components/workspace/types.ts';
 import { WorkspaceBottomDock } from '../components/workspace/WorkspaceBottomDock.tsx';
 import { WorkspaceCatalogView } from '../components/workspace/WorkspaceCatalogView.tsx';
+import { WorkspaceExamsView } from '../components/workspace/WorkspaceExamsView.tsx';
 import { WorkspaceHeader } from '../components/workspace/WorkspaceHeader.tsx';
 import {
   type SearchAccessFilter,
@@ -370,7 +371,7 @@ export function StudentWorkspacePage({ section, onNavigate }: StudentWorkspacePa
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0B0E14] text-[#111827] dark:text-[#F3F4F6]">
+    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#000000] text-[#111827] dark:text-[#F3F4F6]">
       <WorkspaceHeader
         user={user}
         section={section}
@@ -431,6 +432,8 @@ export function StudentWorkspacePage({ section, onNavigate }: StudentWorkspacePa
               onNavigate={onNavigate}
             />
           )}
+
+          {section === 'annales' && <WorkspaceExamsView user={user} />}
 
           {section === 'plus-tard' && (
             <WorkspaceWatchLaterView

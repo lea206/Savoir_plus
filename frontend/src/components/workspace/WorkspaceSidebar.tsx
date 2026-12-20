@@ -1,4 +1,4 @@
-import { Bookmark, Clock, FolderTree, Home, User } from 'lucide-react';
+import { Bookmark, BookOpenCheck, Clock, FolderTree, Home, User } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import type { UserPublic } from '../../types.ts';
 import type { StudentSection } from './types.ts';
@@ -16,11 +16,17 @@ export function WorkspaceSidebar({
   section,
   onNavigate,
 }: WorkspaceSidebarProps) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   const navItems: { id: StudentSection; label: string; path: string; icon: typeof Home }[] = [
     { id: 'accueil', label: t.workspace.navHome, path: '/app', icon: Home },
     { id: 'catalogue', label: t.workspace.navCatalog, path: '/app/catalogue', icon: FolderTree },
+    {
+      id: 'annales',
+      label: lang === 'en' ? 'Past Papers' : 'Annales',
+      path: '/app/annales',
+      icon: BookOpenCheck,
+    },
     { id: 'plus-tard', label: t.workspace.navWatchLater, path: '/app/plus-tard', icon: Bookmark },
     { id: 'progression', label: t.workspace.navProgress, path: '/app/progression', icon: Clock },
     { id: 'profil', label: t.workspace.navProfile, path: '/app/profil', icon: User },
@@ -30,7 +36,7 @@ export function WorkspaceSidebar({
 
   return (
     <aside className="hidden lg:block lg:col-span-3 space-y-6">
-      <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141923] p-4 space-y-1">
+      <div className="border-b border-neutral-200 dark:border-neutral-800 pb-4 px-2 space-y-1">
         <p className="font-display text-sm font-bold text-neutral-950 dark:text-white truncate">
           {user?.prenom} {user?.nom}
         </p>

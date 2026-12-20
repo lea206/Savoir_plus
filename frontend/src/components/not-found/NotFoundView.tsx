@@ -18,11 +18,12 @@ export function NotFoundView({
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 sm:px-8 py-10">
-      <div className="overflow-hidden rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141923] shadow-sm">
+      <div className="overflow-hidden rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111111] shadow-sm">
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#FAF6F0]">
           <img
-            src="/assets/aistudio/Gemini_Generated_Image_c8c6da7acbf09bca_fe2cc20b.jpeg"
+            src="/assets/optimized/notfound_cover.webp"
             alt={t.notFound.imageAlt}
+            decoding="async"
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover"
           />

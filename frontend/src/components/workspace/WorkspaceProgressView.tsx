@@ -23,15 +23,15 @@ export function WorkspaceProgressView({
         {t.workspace.progressHeading.replace('{className}', user?.classeNom || '')}
       </h1>
 
-      <section className="space-y-3">
+      <section className="space-y-4">
         <h2 className="font-display text-base font-bold text-neutral-950 dark:text-white">
           {t.workspace.chapterProgressTitle}
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
           {chapterProgress.map((ch) => (
             <div
               key={ch.chapitreId}
-              className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141923] p-4 space-y-2.5"
+              className="border-b border-neutral-200 dark:border-neutral-800 pb-4 space-y-2.5"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -46,7 +46,7 @@ export function WorkspaceProgressView({
                   {ch.pourcentage}%
                 </span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
                 <div
                   className="h-full bg-accent transition-all duration-300"
                   style={{ width: `${ch.pourcentage}%` }}
@@ -67,11 +67,11 @@ export function WorkspaceProgressView({
           {t.workspace.historyTitle}
         </h2>
         {historique.length === 0 ? (
-          <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141923] p-8 text-center text-sm text-neutral-500">
+          <p className="py-10 text-center text-sm text-neutral-500">
             {t.workspace.historyEmpty}
-          </div>
+          </p>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {historique.map((l) => (
               <LessonCard
                 key={l.id}

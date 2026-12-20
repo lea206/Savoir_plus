@@ -150,16 +150,17 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
   };
 
   const inputClass =
-    'w-full rounded-xl border-0 bg-neutral-100 dark:bg-[#0B0E14] px-3.5 py-2.5 text-sm text-neutral-950 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-accent/35 transition-shadow';
+    'w-full rounded-xl border-0 bg-neutral-100 dark:bg-[#000000] px-3.5 py-2.5 text-sm text-neutral-950 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-accent/35 transition-shadow';
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0B0E14] flex items-center justify-center p-4 sm:p-8">
-      <div className="w-full max-w-5xl grid lg:grid-cols-12 items-stretch rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141923] overflow-hidden shadow-sm min-h-[560px]">
+    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#000000] flex items-center justify-center p-4 sm:p-8">
+      <div className="w-full max-w-5xl grid lg:grid-cols-12 items-stretch rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111111] overflow-hidden shadow-sm min-h-[560px]">
         {/* Full-bleed Visual Side on Desktop */}
         <div className="lg:col-span-6 relative hidden lg:block bg-white overflow-hidden">
           <img
-            src="/assets/aistudio/Gemini_Generated_Image_a5f43a0e517b3496_715406b5.jpeg"
+            src="/assets/optimized/auth_cover.webp"
             alt={t.auth.imageAlt}
+            decoding="async"
             referrerPolicy="no-referrer"
             className="absolute inset-0 h-full w-full object-cover object-left"
           />
@@ -198,13 +199,13 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
 
           <div className="mx-auto w-full max-w-[340px] my-auto">
 
-            <div className="grid grid-cols-2 gap-1 rounded-xl bg-neutral-100 dark:bg-[#0B0E14] p-1 mb-6">
+            <div className="grid grid-cols-2 gap-1 rounded-xl bg-neutral-100 dark:bg-[#000000] p-1 mb-6">
               <button
                 type="button"
                 onClick={() => switchTab('connexion')}
                 className={`rounded-lg py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                   tab === 'connexion'
-                    ? 'bg-white dark:bg-[#141923] text-neutral-950 dark:text-white shadow-sm'
+                    ? 'bg-white dark:bg-[#111111] text-neutral-950 dark:text-white shadow-sm'
                     : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white'
                 }`}
               >
@@ -215,7 +216,7 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                 onClick={() => switchTab('inscription')}
                 className={`rounded-lg py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                   tab === 'inscription'
-                    ? 'bg-white dark:bg-[#141923] text-neutral-950 dark:text-white shadow-sm'
+                    ? 'bg-white dark:bg-[#111111] text-neutral-950 dark:text-white shadow-sm'
                     : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white'
                 }`}
               >
