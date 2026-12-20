@@ -797,6 +797,52 @@ class DataStore {
       this.state = createInitialState();
       this.save();
     }
+
+    if (this.ensureDemoAccounts()) {
+      this.save();
+    }
+  }
+
+  private ensureDemoAccounts(): boolean {
+    const now = new Date().toISOString();
+    let changed = false;
+
+    const demoAccounts: UserRecord[] = [
+      {
+        id: 'usr-demo-eleve',
+        nom: 'Démonstration',
+        prenom: 'Élève',
+        courriel: 'eleve@savoir.demo',
+        passwordHash: hashPassword('Eleve2026!'),
+        role: 'eleve',
+        actif: true,
+        classeId: 'cls-tle',
+        dateInscription: now,
+      },
+      {
+        id: 'usr-demo-admin',
+        nom: 'Démonstration',
+        prenom: 'Administrateur',
+        courriel: 'admin@savoir.demo',
+        passwordHash: hashPassword('Admin2026!'),
+        role: 'admin',
+        actif: true,
+        classeId: 'cls-tle',
+        dateInscription: now,
+      },
+    ];
+
+    for (const account of demoAccounts) {
+      const exists = this.state.users.some(
+        (user) => user.courriel.trim().toLowerCase() === account.courriel
+      );
+      if (!exists) {
+        this.state.users.push(account);
+        changed = true;
+      }
+    }
+
+    return changed;
   }
 
   save(): void {
@@ -841,7 +887,7 @@ class DataStore {
       nom: user.nom,
       prenom: user.prenom,
       ...(includeEmail ? { courriel: user.courriel } : {}),
-      role: 'eleve',
+      role: user.role,
       actif: user.actif,
       classeId: cls.id,
       classeNom: cls.nom,

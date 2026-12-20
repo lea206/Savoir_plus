@@ -68,7 +68,7 @@ export function AuthRegisterForm({
               required
               value={prenom}
               onChange={(e) => onChangePrenom(e.target.value)}
-              placeholder="Brice"
+              placeholder={t.auth.firstNamePlaceholder}
               className={inputClass}
             />
           </div>
@@ -81,7 +81,7 @@ export function AuthRegisterForm({
               required
               value={nom}
               onChange={(e) => onChangeNom(e.target.value)}
-              placeholder="Tchoumi"
+              placeholder={t.auth.lastNamePlaceholder}
               className={inputClass}
             />
           </div>
@@ -110,10 +110,9 @@ export function AuthRegisterForm({
             onChange={(e) => onChangeSystemeId(e.target.value)}
             className={inputClass}
           >
+            <option value="" disabled>{t.auth.selectSystemPlaceholder}</option>
             {systemes.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.nom}
-              </option>
+              <option key={s.id} value={s.id}>{s.nom}</option>
             ))}
           </select>
         </div>
@@ -125,13 +124,13 @@ export function AuthRegisterForm({
             </label>
             <select
               value={cycleId}
+              disabled={!systemeId}
               onChange={(e) => onChangeCycleId(e.target.value)}
               className={inputClass}
             >
+              <option value="" disabled>{t.auth.selectCyclePlaceholder}</option>
               {cycles.map((cy) => (
-                <option key={cy.id} value={cy.id}>
-                  {cy.nom}
-                </option>
+                <option key={cy.id} value={cy.id}>{cy.nom}</option>
               ))}
             </select>
           </div>
@@ -141,13 +140,13 @@ export function AuthRegisterForm({
             </label>
             <select
               value={classeId}
+              disabled={!cycleId}
               onChange={(e) => onChangeClasseId(e.target.value)}
               className={inputClass}
             >
+              <option value="" disabled>{t.auth.selectClassPlaceholder}</option>
               {classes.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.nom}
-                </option>
+                <option key={c.id} value={c.id}>{c.nom}</option>
               ))}
             </select>
           </div>

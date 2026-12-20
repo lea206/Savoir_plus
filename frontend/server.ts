@@ -14,7 +14,7 @@ const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('he
 
 interface JwtPayload {
   sub: string;
-  role: 'eleve';
+  role: 'eleve' | 'admin';
   exp: number;
 }
 
@@ -26,7 +26,7 @@ function signToken(user: UserRecord): string {
   const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
   const payload: JwtPayload = {
     sub: user.id,
-    role: 'eleve',
+    role: user.role,
     exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 7,
   };
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
@@ -56,7 +56,7 @@ function getOptionalUser(req: AuthedRequest): UserRecord | null {
   if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
   const payload = verifyToken(authHeader.slice(7).trim());
   if (!payload) return null;
-  const user = store.db.users.find((u) => u.id === payload.sub && u.role === 'eleve');
+  const user = store.db.users.find((u) => u.id === payload.sub && u.role === payload.role);
   if (!user || !user.actif) return null;
   return user;
 }
@@ -177,7 +177,7 @@ async function startServer() {
     const cleanEmail = courriel.trim().toLowerCase();
 
     const user = store.db.users.find(
-      (u) => u.role === 'eleve' && u.courriel.toLowerCase() === cleanEmail
+      (u) => (u.role === 'eleve' || u.role === 'admin') && u.courriel.toLowerCase() === cleanEmail
     );
     if (!user || !user.passwordHash || !verifyPassword(motDePasse, user.passwordHash)) {
       res.status(401).json({ error: 'Identifiants incorrects. Vérifiez votre courriel et votre mot de passe.' });
