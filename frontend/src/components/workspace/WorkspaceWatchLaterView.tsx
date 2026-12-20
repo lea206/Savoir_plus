@@ -21,7 +21,7 @@ export function WorkspaceWatchLaterView({
         {t.workspace.watchLaterHeading}
       </h1>
       {watchLater.length === 0 ? (
-        <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141923] p-10 text-center space-y-3">
+        <div className="py-12 text-center space-y-3">
           <p className="text-sm text-neutral-500">{t.workspace.watchLaterEmpty}</p>
           <button
             type="button"
@@ -32,7 +32,7 @@ export function WorkspaceWatchLaterView({
           </button>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {watchLater.map((l) => (
             <LessonCard
               key={l.id}

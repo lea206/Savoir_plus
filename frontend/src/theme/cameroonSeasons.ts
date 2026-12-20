@@ -11,35 +11,35 @@ export interface CameroonSeason {
 const SEASONS: Record<CameroonSeasonId, CameroonSeason> = {
   noel: {
     id: 'noel',
-    heroImage: '/assets/aistudio/Gemini_Generated_Image_aacf7c119b12ee46_19f8e412.jpeg',
+    heroImage: '/assets/optimized/hero_noel.webp',
     pinkFilter: false,
     tagFr: 'Joyeuses Fêtes · Cameroun',
     tagEn: 'Festive Season · Cameroon',
   },
   jeunesse: {
     id: 'jeunesse',
-    heroImage: '/assets/aistudio/Gemini_Generated_Image_a248c5a5adb6eab3_9df5a3b8.jpeg',
+    heroImage: '/assets/optimized/hero_jeunesse.webp',
     pinkFilter: false,
     tagFr: 'Fête de la Jeunesse · Cameroun',
     tagEn: 'National Youth Day · Cameroon',
   },
   'saint-valentin': {
     id: 'saint-valentin',
-    heroImage: '/assets/aistudio/Gemini_Generated_Image_84f2a297123b9ce5_78c37001.jpeg',
+    heroImage: '/assets/optimized/hero_femme.webp',
     pinkFilter: true,
     tagFr: 'Saint-Valentin · Savoir+',
     tagEn: 'Valentine’s Day · Savoir+',
   },
   femme: {
     id: 'femme',
-    heroImage: '/assets/aistudio/Gemini_Generated_Image_84f2a297123b9ce5_78c37001.jpeg',
+    heroImage: '/assets/optimized/hero_femme.webp',
     pinkFilter: false,
     tagFr: '8 Mars · Journée de la Femme',
     tagEn: 'March 8 · Women’s Day',
   },
   default: {
     id: 'default',
-    heroImage: '/assets/aistudio/Gemini_Generated_Image_787acf9455f3b1de_e7a3af46.jpeg',
+    heroImage: '/assets/optimized/hero_default.webp',
     pinkFilter: false,
   },
 };

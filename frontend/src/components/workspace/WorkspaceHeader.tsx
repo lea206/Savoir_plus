@@ -22,11 +22,12 @@ export function WorkspaceHeader({
   onNavigate,
   onLogout,
 }: WorkspaceHeaderProps) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   const sectionTitles: Record<StudentSection, string> = {
     accueil: 'Savoir+',
     catalogue: t.workspace.navCatalog,
+    annales: lang === 'en' ? 'Past Papers' : 'Annales & Formules',
     'plus-tard': t.workspace.navWatchLater,
     progression: t.workspace.navProgress,
     profil: t.workspace.navProfile,
@@ -37,7 +38,7 @@ export function WorkspaceHeader({
   return (
     <>
       {/* Mobile / Tablet Compact Native App Top Bar (< lg) */}
-      <header className="lg:hidden sticky top-0 z-30 border-b border-neutral-200/80 dark:border-neutral-800/80 bg-[#FAFAFA]/92 dark:bg-[#0B0E14]/92 backdrop-blur-md">
+      <header className="lg:hidden sticky top-0 z-30 border-b border-neutral-200/80 dark:border-neutral-800/80 bg-[#FAFAFA]/92 dark:bg-[#000000]/92 backdrop-blur-md">
         <div className="flex h-14 items-center justify-between gap-2 px-3 sm:px-6">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -66,9 +67,9 @@ export function WorkspaceHeader({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            <LanguageToggle className="h-9 px-2 shadow-none" />
-            <ThemeToggle className="h-9 w-9 shadow-none" />
+          <div className="flex items-center gap-0.5 shrink-0">
+            <LanguageToggle compact />
+            <ThemeToggle compact />
             <button
               type="button"
               onClick={() => onNavigate('/app/plus-tard')}
@@ -93,7 +94,7 @@ export function WorkspaceHeader({
       </header>
 
       {/* Desktop Top Bar (lg+) */}
-      <header className="hidden lg:block sticky top-0 z-30 border-b border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA]/90 dark:bg-[#0B0E14]/90 backdrop-blur-md">
+      <header className="hidden lg:block sticky top-0 z-30 border-b border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA]/90 dark:bg-[#000000]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-8 py-3.5">
           <button
             type="button"
@@ -108,7 +109,7 @@ export function WorkspaceHeader({
               e.preventDefault();
               if (section !== 'accueil') onNavigate('/app');
             }}
-            className="flex flex-1 max-w-md items-center gap-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141923] px-3 py-2"
+            className="flex flex-1 max-w-md items-center gap-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111111] px-3 py-2"
           >
             <Search className="h-4 w-4 text-neutral-400 shrink-0" />
             <input

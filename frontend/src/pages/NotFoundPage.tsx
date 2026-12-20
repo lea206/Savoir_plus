@@ -13,8 +13,8 @@ export function NotFoundPage({ onNavigate }: NotFoundPageProps) {
   const { t } = useLanguage();
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0B0E14] text-[#111827] dark:text-[#F3F4F6] flex flex-col">
-      <header className="border-b border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA]/90 dark:bg-[#0B0E14]/90 backdrop-blur-md">
+    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#000000] text-[#111827] dark:text-[#F3F4F6] flex flex-col">
+      <header className="border-b border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA]/90 dark:bg-[#000000]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 sm:px-8 py-4">
           <button
             type="button"

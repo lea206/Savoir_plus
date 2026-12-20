@@ -11,7 +11,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
     <script>
       (function () {
         try {
@@ -19,13 +19,32 @@
           if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
           }
+          var parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Africa/Douala',
+            month: 'numeric',
+            day: 'numeric'
+          }).formatToParts(new Date());
+          var m = Number(parts.find(function (p) { return p.type === 'month'; }).value);
+          var d = Number(parts.find(function (p) { return p.type === 'day'; }).value);
+          var season = 'default';
+          var hero = '/assets/optimized/hero_default.webp';
+          if ((m === 12 && d >= 1) || (m === 1 && d <= 3)) { season = 'noel'; hero = '/assets/optimized/hero_noel.webp'; }
+          else if (m === 2 && d >= 9 && d <= 13) { season = 'jeunesse'; hero = '/assets/optimized/hero_jeunesse.webp'; }
+          else if (m === 2 && d === 14) { season = 'saint-valentin'; hero = '/assets/optimized/hero_femme.webp'; }
+          else if (m === 3 && d === 8) { season = 'femme'; hero = '/assets/optimized/hero_femme.webp'; }
+          document.documentElement.dataset.season = season;
+          var link = document.createElement('link');
+          link.rel = 'preload';
+          link.as = 'image';
+          link.href = hero;
+          link.type = 'image/webp';
+          document.head.appendChild(link);
         } catch (e) {}
       })();
     </script>
   </head>
-  <body class="bg-[#FAFAFA] text-[#111827] dark:bg-[#0B0E14] dark:text-[#F3F4F6] antialiased selection:bg-accent/20 selection:text-accent">
+  <body class="bg-[#FAFAFA] text-[#111827] dark:bg-[#000000] dark:text-[#F3F4F6] antialiased selection:bg-accent/20 selection:text-accent">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

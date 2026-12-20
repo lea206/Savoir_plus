@@ -84,7 +84,8 @@ async function startServer() {
         const enriched = store.enrichLesson(l, null);
         return {
           ...enriched,
-          fichierVideo: '',
+          // Expose sample playback URL only for free classes/lessons so visitors can preview safely
+          fichierVideo: enriched.reserveeAbonnes ? '' : enriched.fichierVideo,
         };
       });
 
