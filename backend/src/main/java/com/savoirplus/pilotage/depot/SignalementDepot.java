@@ -1,4 +1,4 @@
-package com.savoirplus.lecture.depot;
+package com.savoirplus.pilotage.depot;
 
 /**
  * Accès à la table signalement.

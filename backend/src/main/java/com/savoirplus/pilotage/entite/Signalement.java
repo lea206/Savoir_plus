@@ -1,4 +1,4 @@
-package com.savoirplus.lecture.entite;
+package com.savoirplus.pilotage.entite;
 
 /**
  * Table signalement, décrite dans base-de-donnees/schema.

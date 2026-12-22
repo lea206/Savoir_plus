@@ -3,4 +3,5 @@
 //   GET /api/admin/tableau-de-bord
 //   GET /api/admin/statistiques (facultatif)
 //   GET, PATCH, DELETE /api/admin/commentaires
+//   POST /api/commentaires/{id}/signalement
 export {};
