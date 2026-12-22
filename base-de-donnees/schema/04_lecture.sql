@@ -13,7 +13,3 @@
 -- Table commentaire
 --   id, texte (500 caractères au plus), date_commentaire, masque, utilisateur_id, lecon_id
 -- À faire : CREATE TABLE commentaire (...);
-
--- Table signalement
---   id, motif, date_signalement, traite, commentaire_id, utilisateur_id
--- À faire : CREATE TABLE signalement (...);
