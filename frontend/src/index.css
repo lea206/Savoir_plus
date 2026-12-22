@@ -1,13 +1,40 @@
 @import "tailwindcss";
+/* Styles des maquettes validées : utiliser leurs classes (btn, card, field, badge...). */
+@import "./socle/styles/maquettes.css";
+@import "./socle/styles/responsive.css";
 
-/* Styles communs (couleurs, polices, thème sombre) : à compléter d'après les maquettes. */
+/* Tailwind retire le gras des titres : on le remet, comme dans les maquettes. */
+h1, h2, h3, h4 {
+  font-weight: 700;
+}
+
+/* Menu latéral fermé sur téléphone : pas d'ombre visible au bord de l'écran. */
+@media (max-width: 1024px) {
+  body:not(.sidebar-open) .sidebar {
+    box-shadow: none;
+  }
+}
+
+/* Logo du pied de page sur une seule ligne. */
+.site-footer .logo {
+  display: inline-flex;
+}
 
 .page-a-faire {
   padding: 2rem 1rem;
   text-align: center;
 }
 
-.page-a-faire h1 {
-  font-size: 1.5rem;
-  font-weight: 700;
+/* Lien d'accessibilité : visible seulement au clavier. */
+.lien-contenu {
+  position: absolute;
+  left: -9999px;
+}
+
+.lien-contenu:focus {
+  left: 12px;
+  top: 12px;
+  z-index: 100;
+  padding: 8px 12px;
+  background: var(--surface);
 }

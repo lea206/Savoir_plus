@@ -18,6 +18,30 @@ npm run dev
 - `src/socle/` : parties communes (mise en page, composants partagés, client API, session)
 - `src/modules/<module>/` : `pages/`, `composants/`, `api.ts`, `types.ts` et `routes.tsx`
 
+## Utiliser le socle
+
+**Voir ses pages sans connexion :** copier `.env.example` en `.env`, mettre `VITE_SESSION_DEMO=eleve` ou `admin`, puis relancer `npm run dev`. Cela ne marche qu'en développement. Si une vraie session est déjà ouverte, se déconnecter d'abord.
+
+**Écrire une page :** remplacer `<PageAFaire />` par le contenu. Le menu, l'en-tête et la balise `<main>` sont déjà fournis. Reprendre les classes des maquettes : `btn btn-primary`, `card`, `field`, `input`, `badge`, `table`, `grid grid-2`...
+
+**Appeler l'API,** dans le fichier `api.ts` du module :
+
+```ts
+import { api } from '@/src/socle/api/client';
+
+export const listerCycles = (systemeId: number) => api.get<Cycle[]>('/admin/taxonomie/cycles', { systemeId });
+```
+
+En cas d'échec, l'appel lance une `ErreurApi` avec `message`, `statut` et `champs` (un message par champ de formulaire).
+
+**Autres éléments :**
+
+- `useSession()` : utilisateur connecté, ou `null`
+- `<CarteLecon lecon={lecon} />` : carte d'une leçon, avec `ligne` pour la version compacte
+- `<FilAriane elements={[...]} />` : fil d'Ariane
+
+**Côté back-end :** lancer `ErreurMetier.introuvable("Leçon introuvable")` (ou `invalide`, `interdit`, `conflit`) depuis un service. `DossierMedias` donne les dossiers des vidéos, miniatures et fichiers joints.
+
 ## Modules et écrans des maquettes
 
 | Module | Écrans |
