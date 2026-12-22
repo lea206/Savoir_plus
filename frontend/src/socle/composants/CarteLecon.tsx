@@ -1,5 +1,117 @@
-// Carte d'une leçon (accueil, catalogue, recherche, ma liste).
-// À faire.
-export default function CarteLecon() {
-  return null;
+// Carte d'une leçon : accueil, catalogue, recherche et ma liste.
+// <CarteLecon lecon={lecon} /> ou <CarteLecon lecon={lecon} ligne /> pour la version en ligne.
+import { Eye, Lock, Play } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { adresseMiniature } from '../api/client';
+
+/** Couleurs prévues dans les maquettes (colonne couleur de la table matiere). */
+export type CouleurMatiere = 'maths' | 'physique' | 'chimie' | 'svt' | 'francais' | 'histoire' | 'anglais' | 'info';
+
+export type LeconResume = {
+  id: number;
+  titre: string;
+  chapitre: string;
+  matiere: { nom: string; symbole?: string; couleur?: CouleurMatiere };
+  enseignant?: string;
+  /** Durée de la vidéo en secondes. */
+  duree: number;
+  nombreVues: number;
+  /** Date ISO, par exemple 2026-12-16. */
+  datePublication?: string;
+  reserveeAbonnes: boolean;
+  miniature?: string;
+};
+
+type Props = {
+  lecon: LeconResume;
+  ligne?: boolean;
+  /** Avancement de 0 à 100 ; la barre n'apparaît que s'il est donné. */
+  progression?: number;
+};
+
+function formaterDuree(secondes: number) {
+  const s = Math.max(0, Math.round(secondes));
+  const deux = (n: number) => String(n).padStart(2, '0');
+  const heures = Math.floor(s / 3600);
+  const minutes = Math.floor((s % 3600) / 60);
+  return heures ? `${heures}:${deux(minutes)}:${deux(s % 60)}` : `${minutes}:${deux(s % 60)}`;
+}
+
+const formaterDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'Africa/Douala' });
+
+export default function CarteLecon({ lecon, ligne = false, progression }: Props) {
+  const { matiere } = lecon;
+  const vues = `${lecon.nombreVues.toLocaleString('fr-FR')} ${lecon.nombreVues > 1 ? 'vues' : 'vue'}`;
+
+  const vignette = (
+    <div className={`thumb t-${matiere.couleur ?? 'info'}`}>
+      {lecon.miniature ? (
+        <img
+          src={adresseMiniature(lecon.miniature)}
+          alt=""
+          loading="lazy"
+          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+        />
+      ) : (
+        <span className="glyph" aria-hidden="true">{matiere.symbole || matiere.nom.slice(0, 2)}</span>
+      )}
+      {lecon.reserveeAbonnes && (
+        <span className="lock badge badge-premium" title="Réservée aux abonnés">
+          <Lock size={12} aria-hidden="true" /> <span className="t">Abonnés</span>
+        </span>
+      )}
+      <span className="dur">{formaterDuree(lecon.duree)}</span>
+      {!ligne && <span className="play"><Play size={18} fill="currentColor" aria-hidden="true" /></span>}
+    </div>
+  );
+
+  const barre = progression !== undefined && (
+    <div
+      className="progress thin mt-2"
+      role="progressbar"
+      aria-label="Avancement"
+      aria-valuenow={progression}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
+      <span style={{ width: `${progression}%` }} />
+    </div>
+  );
+
+  if (ligne) {
+    return (
+      <Link className="lesson-row" to={`/eleve/lecons/${lecon.id}`}>
+        {vignette}
+        <div className="grow">
+          <h4>{lecon.titre}</h4>
+          <span className="xsmall muted">{matiere.nom} · {lecon.chapitre}</span>
+          {barre}
+        </div>
+      </Link>
+    );
+  }
+
+  return (
+    <Link className="card card-link lesson-card" to={`/eleve/lecons/${lecon.id}`}>
+      {vignette}
+      <div className="body">
+        <span className="xsmall muted">{matiere.nom} · {lecon.chapitre}</span>
+        <h4>{lecon.titre}</h4>
+        <div className="meta">
+          <Eye size={14} aria-hidden="true" /> {vues}
+          {lecon.datePublication && ` · ${formaterDate(lecon.datePublication)}`}
+        </div>
+        {barre}
+        <div className="foot">
+          <span className="small muted">{lecon.enseignant}</span>
+          {lecon.reserveeAbonnes ? (
+            <span className="badge badge-premium">Abonnés</span>
+          ) : (
+            <span className="badge badge-success">Gratuite</span>
+          )}
+        </div>
+      </div>
+    </Link>
+  );
 }
