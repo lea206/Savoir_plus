@@ -1,0 +1,3 @@
+-- Module recherche-liste : données de démonstration
+-- À exécuter après tous les scripts de schema/, dans l'ordre des numéros.
+-- À faire : INSERT INTO ... pour a_regarder_plus_tard.
