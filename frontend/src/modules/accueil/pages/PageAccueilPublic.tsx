@@ -2,13 +2,14 @@
 import {
   ArrowRight, Bookmark, Check, CircleCheck, Compass, MessageSquare, Play, Search, ShieldCheck, Sparkles, Wifi,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import CarteLecon from '@/src/socle/composants/CarteLecon';
 import { region, useLangue } from '@/src/socle/langue/langue';
 import Questions from '../composants/Questions';
-import { vitrineExemple } from '../exemple';
+import { lireVitrine } from '../api';
 import { textes, traduireFormule } from '../textes';
+import type { Vitrine } from '../types';
 
 // Même ordre que textes.fonctionnalites.liste.
 const icones = [
@@ -34,9 +35,17 @@ export default function PageAccueilPublic() {
   const langue = useLangue();
   const t = textes[langue];
   const nombre = (n: number) => n.toLocaleString(region(langue));
-  // Étape suivante : remplacer l'exemple par GET /api/vitrine.
-  const vitrine = vitrineExemple;
-  const chiffres = [`${nombre(vitrine.nombreLecons)}+`, nombre(vitrine.nombreClasses), nombre(vitrine.nombreSystemes), '360p'];
+  // La page reste lisible sans l'API : seuls les chiffres, les leçons et les formules en dépendent.
+  const [vitrine, setVitrine] = useState<Vitrine | null>(null);
+  const [erreur, setErreur] = useState(false);
+  useEffect(() => {
+    lireVitrine().then(setVitrine, () => setErreur(true));
+  }, []);
+
+  const chiffres = [
+    ...[vitrine?.nombreLecons, vitrine?.nombreClasses, vitrine?.nombreSystemes].map((n) => (n === undefined ? '–' : nombre(n))),
+    '360p',
+  ];
 
   return (
     <>
@@ -115,7 +124,7 @@ export default function PageAccueilPublic() {
         </div>
       </section>
 
-      {vitrine.lecons.length > 0 && (
+      {vitrine && vitrine.lecons.length > 0 && (
         <section className="section" id="lecons">
           <div className="container">
             <EnTeteSection etiquette={t.lecons.etiquette} titre={t.lecons.titre}>{t.lecons.texte}</EnTeteSection>
@@ -129,8 +138,9 @@ export default function PageAccueilPublic() {
       <section className="section section-alt" id="formules">
         <div className="container">
           <EnTeteSection etiquette={t.formules.etiquette} titre={t.formules.titre}>{t.formules.texte}</EnTeteSection>
+          {!vitrine && <p className="muted text-center" role="status">{erreur ? t.formules.indisponibles : t.formules.chargement}</p>}
           <div className="grid grid-3">
-            {vitrine.formules.map(({ id, nom, prix, dureeMois, avantages }) => {
+            {vitrine?.formules.map(({ id, nom, prix, dureeMois, avantages }) => {
               const conseillee = dureeMois === 3;
               return (
                 <article key={id} className={`card plan${conseillee ? ' featured' : ''}`}>
