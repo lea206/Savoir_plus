@@ -1,6 +1,7 @@
 package com.savoirplus.accueil.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,7 +10,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.savoirplus.accueil.dto.LeconResume;
+import com.savoirplus.accueil.dto.TableauDeBord;
 import com.savoirplus.accueil.dto.Vitrine;
+import com.savoirplus.socle.erreur.ErreurMetier;
 
 /** Utilise la base avec les données de démonstration ; chaque test est annulé à la fin. */
 @SpringBootTest
@@ -57,5 +60,53 @@ class AccueilServiceTests {
 		assertThat(apres.nombreLecons()).isZero();
 		assertThat(apres.lecons()).isEmpty();
 		assertThat(apres.formules()).hasSize(avant.formules().size() - 1);
+	}
+
+	private static final String ABONNE = "eleve.abonne@savoirplus.cm";
+
+	@Test
+	void tableauDeBordMontreLaClasseDeLEleve() {
+		TableauDeBord tableau = service.tableauDeBord(ABONNE);
+
+		assertThat(tableau.classe().nom()).isEqualTo("Terminale C");
+		assertThat(tableau.classe().systeme()).isEqualTo("Francophone");
+		assertThat(tableau.nouveautes()).extracting(LeconResume::id).containsExactly(4L, 3L, 2L, 1L);
+		assertThat(tableau.matieres()).filteredOn(m -> m.nom().equals("Mathématiques")).singleElement()
+				.satisfies(m -> {
+					assertThat(m.terminees()).isEqualTo(1);
+					assertThat(m.total()).isEqualTo(3);
+				});
+	}
+
+	@Test
+	void tableauDeBordProposeDeReprendreUneLeconNonTerminee() {
+		TableauDeBord tableau = service.tableauDeBord(ABONNE);
+
+		assertThat(tableau.enCours()).singleElement().satisfies(enCours -> {
+			assertThat(enCours.lecon().id()).isEqualTo(2);
+			assertThat(enCours.position()).isEqualTo(300);
+			assertThat(enCours.progression()).isEqualTo(25);
+		});
+		assertThat(tableau.indicateurs().leconsRegardees()).isEqualTo(2);
+		assertThat(tableau.indicateurs().tempsVisionne()).isEqualTo(1290);
+		assertThat(tableau.indicateurs().plusTard()).isEqualTo(1);
+	}
+
+	@Test
+	void laSemaineCommenceLeLundi() {
+		String debut = "DATE_TRUNC('week', NOW() AT TIME ZONE 'Africa/Douala') AT TIME ZONE 'Africa/Douala'";
+		jdbc.sql("UPDATE progression SET date_maj = " + debut + " WHERE utilisateur_id = 3 AND lecon_id = 1").update();
+		jdbc.sql("UPDATE progression SET date_maj = " + debut + " - INTERVAL '1 second' WHERE utilisateur_id = 3 AND lecon_id = 2")
+				.update();
+
+		assertThat(service.tableauDeBord(ABONNE).indicateurs().semaine()).isEqualTo(1);
+	}
+
+	@Test
+	void tableauDeBordRefuseUnAdministrateurEtUnCompteDesactive() {
+		assertThatThrownBy(() -> service.tableauDeBord("admin@savoirplus.cm")).isInstanceOf(ErreurMetier.class);
+
+		jdbc.sql("UPDATE utilisateur SET actif = FALSE WHERE courriel = ?").param(ABONNE).update();
+		assertThatThrownBy(() -> service.tableauDeBord(ABONNE)).isInstanceOf(ErreurMetier.class);
 	}
 }
