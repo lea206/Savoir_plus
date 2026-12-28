@@ -1,18 +1,17 @@
 // Carte d'une leçon : accueil, catalogue, recherche et ma liste.
 // <CarteLecon lecon={lecon} /> ou <CarteLecon lecon={lecon} ligne /> pour la version en ligne.
 import { Eye, Lock, Play } from 'lucide-react';
+import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { adresseMiniature } from '../api/client';
 import { region, useLangue, type Langue } from '../langue/langue';
-
-/** Couleurs prévues dans les maquettes (colonne couleur de la table matiere). */
-export type CouleurMatiere = 'maths' | 'physique' | 'chimie' | 'svt' | 'francais' | 'histoire' | 'anglais' | 'info';
 
 export type LeconResume = {
   id: number;
   titre: string;
   chapitre: string;
-  matiere: { nom: string; symbole?: string; couleur?: CouleurMatiere };
+  /** couleur : code hexadécimal de la table matiere, par exemple #2563EB. */
+  matiere: { nom: string; symbole?: string; couleur?: string };
   enseignant?: string;
   /** Durée de la vidéo en secondes. */
   duree: number;
@@ -52,13 +51,20 @@ export default function CarteLecon({ lecon, ligne = false, progression }: Props)
   const t = textes[langue];
   const vues = `${lecon.nombreVues.toLocaleString(region(langue))} ${lecon.nombreVues > 1 ? t.vues : t.vue}`;
 
+  // Miniature absente du serveur : on affiche le symbole de la matière.
+  const [miniatureAbsente, setMiniatureAbsente] = useState(false);
+  const couleurs: CSSProperties | undefined = matiere.couleur
+    ? { color: matiere.couleur, background: `color-mix(in srgb, ${matiere.couleur} 13%, white)` }
+    : undefined;
+
   const vignette = (
-    <div className={`thumb t-${matiere.couleur ?? 'info'}`}>
-      {lecon.miniature ? (
+    <div className="thumb t-info" style={couleurs}>
+      {lecon.miniature && !miniatureAbsente ? (
         <img
           src={adresseMiniature(lecon.miniature)}
           alt=""
           loading="lazy"
+          onError={() => setMiniatureAbsente(true)}
           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
         />
       ) : (
