@@ -1,8 +1,11 @@
 package com.savoirplus.taxonomie.depot;
 
-/**
- * Accès à la table cycle.
- * À faire : étendre JpaRepository.
- */
-public interface CycleDepot {
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.savoirplus.taxonomie.entite.Cycle;
+
+public interface CycleDepot extends JpaRepository<Cycle, Long> {
+	List<Cycle> findBySystemeEducatifIdOrderByOrdreAsc(Long systemeEducatifId);
 }
