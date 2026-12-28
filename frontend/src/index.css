@@ -38,3 +38,48 @@ h1, h2, h3, h4 {
   padding: 8px 12px;
   background: var(--surface);
 }
+
+/* Accueil public : chiffres clés à cheval sur la bannière. */
+.chiffres-accueil {
+  position: relative;
+  z-index: 2;
+  margin-top: -38px;
+  padding: 30px;
+}
+
+/* L'en-tête fixe ne cache pas le titre d'une section ouverte depuis le menu. */
+.section[id] {
+  scroll-margin-top: 72px;
+}
+
+/* Bouton FR / EN : langue active en bleu. */
+.lang-btn {
+  flex-shrink: 0;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+.lang-btn .active {
+  color: var(--primary-600);
+}
+
+@media (max-width: 560px) {
+  .site-header .lang-btn svg {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .site-header .inner {
+    gap: 8px;
+  }
+
+  .site-header .actions {
+    gap: 4px;
+  }
+
+  .site-header .lang-btn {
+    gap: 3px;
+    padding: 0 7px;
+  }
+}
