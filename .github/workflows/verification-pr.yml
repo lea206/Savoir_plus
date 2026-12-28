@@ -1,0 +1,112 @@
+# Vérification automatique des Pull Requests vers develop et main (Projet Savoir+)
+# À placer dans le dépôt à l'emplacement exact : .github/workflows/verification-pr.yml
+
+name: Verification PR (Savoir+)
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+  push:
+    branches:
+      - develop
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verification-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1. Vérification du Front-end (React / TypeScript / Vite)
+  # ---------------------------------------------------------------------------
+  frontend:
+    name: Front-end (TypeScript & Build Vite)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Vérifier les types TypeScript
+        run: npm run lint
+
+      - name: Compiler le front-end (build)
+        run: npm run build
+
+  # ---------------------------------------------------------------------------
+  # 2. Vérification de la Base de données PostgreSQL + du Back-end Spring Boot
+  # ---------------------------------------------------------------------------
+  backend-et-bdd:
+    name: Base PostgreSQL & Back-end (Spring Boot)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: savoirplus
+          POSTGRES_USER: savoirplus
+          POSTGRES_PASSWORD: savoirplus
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U savoirplus -d savoirplus"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer le client PostgreSQL (psql)
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Exécuter les scripts SQL de schéma (01 -> 07)
+        env:
+          PGPASSWORD: savoirplus
+        run: |
+          for f in $(ls base-de-donnees/schema/*.sql | sort); do
+            echo ">>> Exécution du schéma : $f"
+            psql -v ON_ERROR_STOP=1 -h localhost -p 5432 -U savoirplus -d savoirplus -f "$f"
+          done
+
+      - name: Exécuter les scripts SQL de données de démo (01 -> 07)
+        env:
+          PGPASSWORD: savoirplus
+        run: |
+          for f in $(ls base-de-donnees/donnees/*.sql | sort); do
+            echo ">>> Exécution des données : $f"
+            psql -v ON_ERROR_STOP=1 -h localhost -p 5432 -U savoirplus -d savoirplus -f "$f"
+          done
+
+      - name: Installer Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'maven'
+          cache-dependency-path: backend/pom.xml
+
+      - name: Compiler et lancer les tests Spring Boot (avec ddl-auto=validate)
+        working-directory: backend
+        run: |
+          chmod +x mvnw
+          ./mvnw -B test
