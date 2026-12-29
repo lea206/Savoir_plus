@@ -57,6 +57,8 @@ const fr = {
     mois: 'mois',
     plusieursMois: 'mois',
     choisir: 'Choisir cette formule',
+    chargement: 'Chargement des formules…',
+    indisponibles: 'Les formules sont indisponibles pour le moment. Réessaie plus tard.',
   },
   questions: {
     etiquette: 'Questions',
@@ -128,6 +130,8 @@ const en: typeof fr = {
     mois: 'month',
     plusieursMois: 'months',
     choisir: 'Choose this plan',
+    chargement: 'Loading plans…',
+    indisponibles: 'Plans are unavailable right now. Please try again later.',
   },
   questions: {
     etiquette: 'Questions',

@@ -3,34 +3,44 @@ import {
   BarChart3, Bookmark, BookOpen, Compass, CreditCard, FileText, Flag, Globe,
   GraduationCap, House, Layers, Search, Settings, User, Users, Video, type LucideIcon,
 } from 'lucide-react';
+import type { Langue } from '../langue/langue';
 
 export type Lien = {
   titre: string;
+  /** Titre anglais ; sans lui, le titre français est affiché. */
+  titreEn?: string;
   vers: string;
   icone: LucideIcon;
   /** Autres débuts d'adresse qui gardent ce lien actif. */
   aussi?: string[];
 };
-export type GroupeLiens = { titre: string; liens: Lien[] };
+export type GroupeLiens = { titre: string; titreEn?: string; liens: Lien[] };
 
-const accueil: Lien = { titre: 'Tableau de bord', vers: '/eleve', icone: House };
+/** Titre d'un lien ou d'un groupe dans la langue choisie. */
+export const titreDans = (langue: Langue, { titre, titreEn }: { titre: string; titreEn?: string }) =>
+  (langue === 'en' && titreEn) || titre;
+
+const accueil: Lien = { titre: 'Tableau de bord', titreEn: 'Dashboard', vers: '/eleve', icone: House };
 const explorer: Lien = {
   titre: 'Explorer',
+  titreEn: 'Explore',
   vers: '/eleve/exploration',
   icone: Compass,
   aussi: ['/eleve/systemes', '/eleve/classes', '/eleve/matieres', '/eleve/chapitres', '/eleve/lecons'],
 };
-const recherche: Lien = { titre: 'Recherche', vers: '/eleve/recherche', icone: Search };
-const maListe: Lien = { titre: 'Ma liste', vers: '/eleve/ma-liste', icone: Bookmark };
-const profil: Lien = { titre: 'Profil', vers: '/eleve/profil', icone: User };
+const recherche: Lien = { titre: 'Recherche', titreEn: 'Search', vers: '/eleve/recherche', icone: Search };
+const maListe: Lien = { titre: 'Ma liste', titreEn: 'My list', vers: '/eleve/ma-liste', icone: Bookmark };
+const profil: Lien = { titre: 'Profil', titreEn: 'Profile', vers: '/eleve/profil', icone: User };
 
 export const liensEleve: GroupeLiens[] = [
-  { titre: 'Apprentissage', liens: [accueil, explorer, recherche, maListe] },
+  { titre: 'Apprentissage', titreEn: 'Learning', liens: [accueil, explorer, recherche, maListe] },
   {
     titre: 'Mon espace',
+    titreEn: 'My space',
     liens: [
       {
         titre: 'Abonnement',
+        titreEn: 'Subscription',
         vers: '/eleve/abonnement',
         icone: CreditCard,
         aussi: ['/eleve/paiement', '/eleve/acces-abonnes'],
@@ -41,7 +51,7 @@ export const liensEleve: GroupeLiens[] = [
 ];
 
 /** Barre du bas sur téléphone. */
-export const liensBas: Lien[] = [{ ...accueil, titre: 'Accueil' }, explorer, recherche, maListe, profil];
+export const liensBas: Lien[] = [{ ...accueil, titre: 'Accueil', titreEn: 'Home' }, explorer, recherche, maListe, profil];
 
 export const liensAdmin: GroupeLiens[] = [
   {
