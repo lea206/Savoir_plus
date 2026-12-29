@@ -1,7 +1,3 @@
--- =============================================================================
--- Module : abonnements — données de démonstration (Lot 6/7)
--- =============================================================================
-
 INSERT INTO formule (id, nom, prix, duree_mois, avantages, active) VALUES
     (1, 'Mensuel',     1500,  1, ARRAY['Accès illimité aux leçons réservées', 'Téléchargement des fiches PDF'], TRUE),
     (2, 'Trimestriel', 4000,  3, ARRAY['Accès illimité aux leçons réservées', 'Téléchargement des fiches PDF', 'Économie de 500 FCFA'], TRUE),

@@ -1,13 +1,3 @@
--- =============================================================================
--- Module : auth — données de démonstration (Lot 2/7)
--- Identifiants locaux de démonstration UNIQUEMENT (ne jamais utiliser en prod) :
---   - admin@savoirplus.cm          / Admin2026!
---   - eleve.gratuit@savoirplus.cm  / Eleve2026!
---   - eleve.abonne@savoirplus.cm   / Eleve2026!
---   - eleve.3e@savoirplus.cm       / Eleve2026!
--- Empreintes BCrypt ($2a$10$) compatibles Spring Security BCryptPasswordEncoder.
--- =============================================================================
-
 INSERT INTO utilisateur (
     id, nom, prenom, courriel, mot_de_passe_hache, telephone, role, actif,
     photo, date_inscription, derniere_connexion, langue, theme,
