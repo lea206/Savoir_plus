@@ -1,8 +1,3 @@
--- =============================================================================
--- Module : taxonomie — données de démonstration (Lot 1/7)
--- À exécuter après tous les scripts de schema/, dans l'ordre 01 -> 07.
--- =============================================================================
-
 INSERT INTO systeme_educatif (id, code, nom, langue, actif) VALUES
     (1, 'FR', 'Francophone', 'FRANCAIS', TRUE),
     (2, 'EN', 'Anglophone',  'ANGLAIS',  TRUE)
@@ -32,7 +27,6 @@ INSERT INTO matiere (id, nom, symbole, couleur) VALUES
     (5, 'Mathematics',     '∑',  '#1D4ED8')
 ON CONFLICT (id) DO NOTHING;
 
--- Liaison N-N : une même matière (ex. Mathématiques) est enseignée dans plusieurs classes
 INSERT INTO classe_matiere (classe_id, matiere_id) VALUES
     (1, 1), (1, 2), (1, 3), (1, 4),
     (2, 1), (2, 2),
@@ -42,7 +36,6 @@ INSERT INTO classe_matiere (classe_id, matiere_id) VALUES
     (6, 5)
 ON CONFLICT (classe_id, matiere_id) DO NOTHING;
 
--- Chaque couple (classe_id, matiere_id) existe bien dans classe_matiere
 INSERT INTO chapitre (id, titre, ordre, statut, classe_id, matiere_id) VALUES
     (1, 'Calcul algébrique',              1, 'PUBLIE',    1, 1),
     (2, 'Fonctions numériques',           1, 'PUBLIE',    3, 1),
@@ -53,7 +46,6 @@ INSERT INTO chapitre (id, titre, ordre, statut, classe_id, matiere_id) VALUES
     (7, 'Quadratic Equations',            1, 'PUBLIE',    5, 5)
 ON CONFLICT (id) DO NOTHING;
 
--- Recalage des séquences BIGSERIAL après les INSERT avec id explicites
 SELECT setval(pg_get_serial_sequence('systeme_educatif', 'id'), COALESCE((SELECT MAX(id) FROM systeme_educatif), 1), TRUE);
 SELECT setval(pg_get_serial_sequence('cycle', 'id'),            COALESCE((SELECT MAX(id) FROM cycle), 1), TRUE);
 SELECT setval(pg_get_serial_sequence('classe', 'id'),           COALESCE((SELECT MAX(id) FROM classe), 1), TRUE);

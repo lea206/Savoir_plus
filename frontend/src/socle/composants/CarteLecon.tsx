@@ -1,17 +1,17 @@
 // Carte d'une leçon : accueil, catalogue, recherche et ma liste.
 // <CarteLecon lecon={lecon} /> ou <CarteLecon lecon={lecon} ligne /> pour la version en ligne.
 import { Eye, Lock, Play } from 'lucide-react';
+import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { adresseMiniature } from '../api/client';
-
-/** Couleurs prévues dans les maquettes (colonne couleur de la table matiere). */
-export type CouleurMatiere = 'maths' | 'physique' | 'chimie' | 'svt' | 'francais' | 'histoire' | 'anglais' | 'info';
+import { region, useLangue, type Langue } from '../langue/langue';
 
 export type LeconResume = {
   id: number;
   titre: string;
   chapitre: string;
-  matiere: { nom: string; symbole?: string; couleur?: CouleurMatiere };
+  /** couleur : code hexadécimal de la table matiere, par exemple #2563EB. */
+  matiere: { nom: string; symbole?: string; couleur?: string };
   enseignant?: string;
   /** Durée de la vidéo en secondes. */
   duree: number;
@@ -37,28 +37,42 @@ function formaterDuree(secondes: number) {
   return heures ? `${heures}:${deux(minutes)}:${deux(s % 60)}` : `${minutes}:${deux(s % 60)}`;
 }
 
-const formaterDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'Africa/Douala' });
+const textes = {
+  fr: { vue: 'vue', vues: 'vues', abonnes: 'Abonnés', reservee: 'Réservée aux abonnés', gratuite: 'Gratuite', avancement: 'Avancement' },
+  en: { vue: 'view', vues: 'views', abonnes: 'Subscribers', reservee: 'Subscribers only', gratuite: 'Free', avancement: 'Progress' },
+};
+
+const formaterDate = (iso: string, langue: Langue) =>
+  new Date(iso).toLocaleDateString(region(langue), { day: 'numeric', month: 'short', timeZone: 'Africa/Douala' });
 
 export default function CarteLecon({ lecon, ligne = false, progression }: Props) {
   const { matiere } = lecon;
-  const vues = `${lecon.nombreVues.toLocaleString('fr-FR')} ${lecon.nombreVues > 1 ? 'vues' : 'vue'}`;
+  const langue = useLangue();
+  const t = textes[langue];
+  const vues = `${lecon.nombreVues.toLocaleString(region(langue))} ${lecon.nombreVues > 1 ? t.vues : t.vue}`;
+
+  // Miniature absente du serveur : on affiche le symbole de la matière.
+  const [miniatureAbsente, setMiniatureAbsente] = useState(false);
+  const couleurs: CSSProperties | undefined = matiere.couleur
+    ? { color: matiere.couleur, background: `color-mix(in srgb, ${matiere.couleur} 13%, white)` }
+    : undefined;
 
   const vignette = (
-    <div className={`thumb t-${matiere.couleur ?? 'info'}`}>
-      {lecon.miniature ? (
+    <div className="thumb t-info" style={couleurs}>
+      {lecon.miniature && !miniatureAbsente ? (
         <img
           src={adresseMiniature(lecon.miniature)}
           alt=""
           loading="lazy"
+          onError={() => setMiniatureAbsente(true)}
           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
         />
       ) : (
         <span className="glyph" aria-hidden="true">{matiere.symbole || matiere.nom.slice(0, 2)}</span>
       )}
       {lecon.reserveeAbonnes && (
-        <span className="lock badge badge-premium" title="Réservée aux abonnés">
-          <Lock size={12} aria-hidden="true" /> <span className="t">Abonnés</span>
+        <span className="lock badge badge-premium" title={t.reservee}>
+          <Lock size={12} aria-hidden="true" /> <span className="t">{t.abonnes}</span>
         </span>
       )}
       <span className="dur">{formaterDuree(lecon.duree)}</span>
@@ -70,7 +84,7 @@ export default function CarteLecon({ lecon, ligne = false, progression }: Props)
     <div
       className="progress thin mt-2"
       role="progressbar"
-      aria-label="Avancement"
+      aria-label={t.avancement}
       aria-valuenow={progression}
       aria-valuemin={0}
       aria-valuemax={100}
@@ -100,15 +114,15 @@ export default function CarteLecon({ lecon, ligne = false, progression }: Props)
         <h4>{lecon.titre}</h4>
         <div className="meta">
           <Eye size={14} aria-hidden="true" /> {vues}
-          {lecon.datePublication && ` · ${formaterDate(lecon.datePublication)}`}
+          {lecon.datePublication && ` · ${formaterDate(lecon.datePublication, langue)}`}
         </div>
         {barre}
         <div className="foot">
           <span className="small muted">{lecon.enseignant}</span>
           {lecon.reserveeAbonnes ? (
-            <span className="badge badge-premium">Abonnés</span>
+            <span className="badge badge-premium">{t.abonnes}</span>
           ) : (
-            <span className="badge badge-success">Gratuite</span>
+            <span className="badge badge-success">{t.gratuite}</span>
           )}
         </div>
       </div>

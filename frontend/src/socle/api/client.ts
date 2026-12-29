@@ -74,6 +74,6 @@ export const api = {
   delete: <T = void>(chemin: string) => appeler<T>('DELETE', adresse(chemin)),
 };
 
-/** Adresse d'une miniature à partir de son nom de fichier. */
-export const adresseMiniature = (fichier: string) =>
-  `${ADRESSE.replace(/\/api$/, '')}/medias/miniatures/${encodeURIComponent(fichier)}`;
+/** Adresse d'une miniature à partir de la colonne lecon.miniature, par exemple miniatures/maths/limites.jpg. */
+export const adresseMiniature = (chemin: string) =>
+  `${ADRESSE.replace(/\/api$/, '')}/medias/miniatures/${chemin.replace(/^miniatures\//, '').split('/').map(encodeURIComponent).join('/')}`;
