@@ -18,3 +18,26 @@ export type Vitrine = {
   lecons: LeconResume[];
   formules: FormuleVitrine[];
 };
+
+export type MatiereSuivie = {
+  id: number;
+  nom: string;
+  symbole: string;
+  couleur: string;
+  /** Leçons terminées par l'élève, sur le total des leçons publiées. */
+  terminees: number;
+  total: number;
+};
+
+/** Leçon commencée : position en secondes, progression de 0 à 100. */
+export type LeconEnCours = { lecon: LeconResume; position: number; progression: number };
+
+/** Tableau de bord de l'élève (GET /api/accueil). */
+export type TableauDeBord = {
+  classe: { id: number; nom: string; systeme: string };
+  /** tempsVisionne est en secondes. */
+  indicateurs: { leconsRegardees: number; tempsVisionne: number; plusTard: number; semaine: number; objectif: number };
+  matieres: MatiereSuivie[];
+  nouveautes: LeconResume[];
+  enCours: LeconEnCours[];
+};
