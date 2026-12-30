@@ -62,7 +62,9 @@ class AccueilServiceTests {
 		assertThat(apres.formules()).hasSize(avant.formules().size() - 1);
 	}
 
-	private static final String ABONNE = "eleve.abonne@savoirplus.cm";
+	/** Comptes de démonstration : 1 est l'administrateur, 3 l'élève abonné. */
+	private static final long ADMIN = 1;
+	private static final long ABONNE = 3;
 
 	@Test
 	void tableauDeBordMontreLaClasseDeLEleve() {
@@ -104,9 +106,9 @@ class AccueilServiceTests {
 
 	@Test
 	void tableauDeBordRefuseUnAdministrateurEtUnCompteDesactive() {
-		assertThatThrownBy(() -> service.tableauDeBord("admin@savoirplus.cm")).isInstanceOf(ErreurMetier.class);
+		assertThatThrownBy(() -> service.tableauDeBord(ADMIN)).isInstanceOf(ErreurMetier.class);
 
-		jdbc.sql("UPDATE utilisateur SET actif = FALSE WHERE courriel = ?").param(ABONNE).update();
+		jdbc.sql("UPDATE utilisateur SET actif = FALSE WHERE id = ?").param(ABONNE).update();
 		assertThatThrownBy(() -> service.tableauDeBord(ABONNE)).isInstanceOf(ErreurMetier.class);
 	}
 }

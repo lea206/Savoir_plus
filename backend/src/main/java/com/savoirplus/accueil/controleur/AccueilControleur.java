@@ -12,9 +12,9 @@ import com.savoirplus.accueil.service.AccueilService;
 
 /**
  * Module accueil : routes de l'API.
- * <br>GET /api/vitrine : page publique. La sécurité (Abondo) doit l'autoriser sans connexion.
- * <br>GET /api/accueil : tableau de bord de l'élève connecté. La sécurité doit donner le courriel
- * de l'utilisateur comme nom d'authentification (Authentication.getName()).
+ * <br>GET /api/vitrine : page publique, accessible sans connexion.
+ * <br>GET /api/accueil : tableau de bord de l'élève connecté. Le jeton JWT porte l'id de
+ * l'utilisateur, que Spring donne comme nom d'authentification.
  */
 @RestController
 @RequestMapping("/api")
@@ -33,6 +33,6 @@ public class AccueilControleur {
 
 	@GetMapping("/accueil")
 	TableauDeBord accueil(Principal utilisateur) {
-		return service.tableauDeBord(utilisateur.getName());
+		return service.tableauDeBord(Long.parseLong(utilisateur.getName()));
 	}
 }

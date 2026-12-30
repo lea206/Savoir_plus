@@ -1,12 +1,54 @@
 package com.savoirplus.auth.controleur;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.savoirplus.auth.dto.ConnexionDemande;
+import com.savoirplus.auth.dto.InscriptionDemande;
+import com.savoirplus.auth.dto.ReponseSession;
+import com.savoirplus.auth.dto.MotDePasseOublieDemande;
+import com.savoirplus.auth.dto.ReinitialisationDemande;
+import com.savoirplus.auth.service.AuthService;
+
+import jakarta.validation.Valid;
+
 /**
  * Module auth : routes de l'API.
- * <br>POST /api/auth/inscription
- * <br>POST /api/auth/connexion
- * <br>POST /api/auth/mot-de-passe-oublie (facultatif)
- * <br>POST /api/auth/reinitialisation (facultatif)
- * À faire : ajouter @RestController et les méthodes.
  */
+@RestController
+@RequestMapping("/api/auth")
 public class AuthControleur {
+
+    private final AuthService service;
+
+    public AuthControleur(AuthService service) {
+        this.service = service;
+    }
+
+    @PostMapping("/connexion")
+    public ReponseSession connexion(@Valid @RequestBody ConnexionDemande demande) {
+        return service.connexion(demande);
+    }
+
+    @PostMapping("/inscription")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReponseSession inscription(@Valid @RequestBody InscriptionDemande demande) {
+        return service.inscription(demande);
+    }
+    
+    @PostMapping("/mot-de-passe-oublie")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void motDePasseOublie(@Valid @RequestBody MotDePasseOublieDemande demande) {
+        service.motDePasseOublie(demande);
+    }
+
+    @PostMapping("/reinitialisation")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void reinitialiser(@Valid @RequestBody ReinitialisationDemande demande) {
+        service.reinitialiser(demande);
+    }
 }
