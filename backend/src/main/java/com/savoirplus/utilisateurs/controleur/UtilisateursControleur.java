@@ -7,6 +7,7 @@ import com.savoirplus.utilisateurs.entite.ParametresPlateforme;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -27,14 +28,25 @@ public class UtilisateursControleur {
         this.passwordEncoder = passwordEncoder;
     }
 
-    @GetMapping
-    public Utilisateur getProfil(@AuthenticationPrincipal Utilisateur utilisateur) {
-        return utilisateur;
+    // Récupère l'utilisateur connecté à partir du JWT (subject = id)
+    private Utilisateur utilisateurConnecte(Jwt jwt) {
+        Long id = Long.valueOf(jwt.getSubject());
+        return utilisateurDepot.findById(id)
+            .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
     }
 
+    // GET /api/profil
+    @GetMapping
+    public Utilisateur getProfil(@AuthenticationPrincipal Jwt jwt) {
+        return utilisateurConnecte(jwt);
+    }
+
+    // PUT /api/profil
     @PutMapping
-    public Utilisateur updateProfil(@AuthenticationPrincipal Utilisateur utilisateur,
+    public Utilisateur updateProfil(@AuthenticationPrincipal Jwt jwt,
                                     @RequestBody Map<String, Object> body) {
+        Utilisateur utilisateur = utilisateurConnecte(jwt);
+
         if (body.containsKey("nom")) utilisateur.setNom((String) body.get("nom"));
         if (body.containsKey("prenom")) utilisateur.setPrenom((String) body.get("prenom"));
         if (body.containsKey("courriel")) utilisateur.setCourriel((String) body.get("courriel"));
@@ -49,9 +61,11 @@ public class UtilisateursControleur {
         return utilisateurDepot.save(utilisateur);
     }
 
+    // PUT /api/profil/mot-de-passe
     @PutMapping("/mot-de-passe")
-    public ResponseEntity<Void> changerMotDePasse(@AuthenticationPrincipal Utilisateur utilisateur,
+    public ResponseEntity<Void> changerMotDePasse(@AuthenticationPrincipal Jwt jwt,
                                                   @RequestBody Map<String, String> body) {
+        Utilisateur utilisateur = utilisateurConnecte(jwt);
         String ancien = body.get("ancienMotDePasse");
         String nouveau = body.get("nouveauMotDePasse");
         if (ancien == null || nouveau == null || !passwordEncoder.matches(ancien, utilisateur.getMotDePasseHache())) {
@@ -62,14 +76,10 @@ public class UtilisateursControleur {
         return ResponseEntity.ok().build();
     }
 
+    // GET /api/profil/parametres — lisible par tout utilisateur connecté
     @GetMapping("/parametres")
     public ParametresPlateforme getParametres() {
-        return parametresDepot.findById(1).orElseGet(() -> parametresDepot.save(new ParametresPlateforme()));
-    }
-
-    @PutMapping("/parametres")
-    public ParametresPlateforme updateParametres(@RequestBody ParametresPlateforme p) {
-        p.setId(1);
-        return parametresDepot.save(p);
+        return parametresDepot.findById(1)
+            .orElseGet(() -> parametresDepot.save(new ParametresPlateforme()));
     }
 }
