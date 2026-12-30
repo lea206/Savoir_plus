@@ -1,30 +1,9 @@
--- =============================================================================
--- Module : gestion-lecons (Lot 3/7)
--- Ordre d'exécution : 3e (après 01_taxonomie et 02_auth)
--- Contenu : enseignant, lecon, fichier_joint, partie_video, version_video
--- Source  : Diagramme de classes UML Savoir+ v2 (toutes les classes retenues)
--- =============================================================================
-
--- -----------------------------------------------------------------------------
--- 1. Table enseignant (auteur pédagogique présenté dans la fiche leçon)
---    Relation : enseignant 0..1 ── 0..* lecon
--- -----------------------------------------------------------------------------
 CREATE TABLE enseignant (
     id        BIGSERIAL    PRIMARY KEY,
     nom       VARCHAR(150) NOT NULL,
     fonction  VARCHAR(150) NOT NULL
 );
 
-COMMENT ON TABLE enseignant IS 'Enseignant ayant conçu ou présenté une ou plusieurs leçons vidéo.';
-
--- -----------------------------------------------------------------------------
--- 2. Table lecon
---    Relations :
---      - chapitre    1 ◆── 0..* lecon (contient)
---      - enseignant  0..1 ─ 0..* lecon
---      - utilisateur 1 ─── 0..* lecon (crée : admin_id)
---    Les tableaux TEXT[] (mots_cles, objectifs) traduisent String [0..*].
--- -----------------------------------------------------------------------------
 CREATE TABLE lecon (
     id                BIGSERIAL    PRIMARY KEY,
     titre             VARCHAR(200) NOT NULL,
@@ -66,15 +45,6 @@ CREATE INDEX idx_lecon_admin      ON lecon (admin_id);
 CREATE INDEX idx_lecon_statut     ON lecon (statut);
 CREATE INDEX idx_lecon_mots_cles  ON lecon USING GIN (mots_cles);
 
-COMMENT ON TABLE lecon IS 'Leçon vidéo appartenant à un chapitre (RG-2).';
-COMMENT ON COLUMN lecon.duree IS 'Durée totale de la vidéo en secondes.';
-COMMENT ON COLUMN lecon.statut IS 'Enum StatutLecon : BROUILLON, PUBLIEE ou MASQUEE.';
-COMMENT ON COLUMN lecon.admin_id IS 'Administrateur ayant créé la leçon.';
-
--- -----------------------------------------------------------------------------
--- 3. Table fichier_joint (supports PDF téléchargeables associés à une leçon)
---    Relation : lecon 1 ◆── 0..* fichier_joint
--- -----------------------------------------------------------------------------
 CREATE TABLE fichier_joint (
     id        BIGSERIAL    PRIMARY KEY,
     nom       VARCHAR(200) NOT NULL,
@@ -91,13 +61,6 @@ CREATE TABLE fichier_joint (
 
 CREATE INDEX idx_fichier_joint_lecon ON fichier_joint (lecon_id);
 
-COMMENT ON TABLE fichier_joint IS 'Ressource téléchargeable (PDF, fiche d''exercices) liée à une leçon.';
-COMMENT ON COLUMN fichier_joint.taille IS 'Taille du fichier en octets.';
-
--- -----------------------------------------------------------------------------
--- 4. Table partie_video (chapitrage / plan minuté d'une vidéo)
---    Relation : lecon 1 ◆── 0..* partie_video
--- -----------------------------------------------------------------------------
 CREATE TABLE partie_video (
     id        BIGSERIAL    PRIMARY KEY,
     ordre     INTEGER      NOT NULL,
@@ -115,13 +78,6 @@ CREATE TABLE partie_video (
 
 CREATE INDEX idx_partie_video_lecon ON partie_video (lecon_id);
 
-COMMENT ON TABLE partie_video IS 'Repère temporel (plan de la vidéo) dans une leçon.';
-COMMENT ON COLUMN partie_video.instant IS 'Instant de début de la partie en secondes.';
-
--- -----------------------------------------------------------------------------
--- 5. Table version_video (variantes de résolution 360p / 480p / 720p)
---    Relation : lecon 1 ◆── 0..* version_video
--- -----------------------------------------------------------------------------
 CREATE TABLE version_video (
     id        BIGSERIAL    PRIMARY KEY,
     qualite   VARCHAR(10)  NOT NULL,
@@ -138,5 +94,3 @@ CREATE TABLE version_video (
 );
 
 CREATE INDEX idx_version_video_lecon ON version_video (lecon_id);
-
-COMMENT ON TABLE version_video IS 'Fichier vidéo décliné par qualité (Q360P, Q480P, Q720P).';

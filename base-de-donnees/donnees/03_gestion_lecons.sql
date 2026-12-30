@@ -1,7 +1,3 @@
--- =============================================================================
--- Module : gestion-lecons — données de démonstration (Lot 3/7)
--- =============================================================================
-
 INSERT INTO enseignant (id, nom, fonction) VALUES
     (1, 'M. Tchoumi Jean',   'Professeur certifié de Mathématiques'),
     (2, 'Mme Nguema Claire', 'Professeure certifiée de Physique-Chimie'),

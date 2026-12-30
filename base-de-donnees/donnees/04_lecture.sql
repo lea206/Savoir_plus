@@ -1,7 +1,3 @@
--- =============================================================================
--- Module : lecture — données de démonstration (Lot 4/7)
--- =============================================================================
-
 INSERT INTO progression (
     utilisateur_id, lecon_id, derniere_position, terminee, date_maj,
     temps_visionne, qualite_choisie, appareil

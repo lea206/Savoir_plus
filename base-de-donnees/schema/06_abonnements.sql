@@ -1,14 +1,3 @@
--- =============================================================================
--- Module : abonnements (Lot 6/7)
--- Ordre d'exécution : 6e (après 02_auth)
--- Contenu : formule, abonnement, paiement
--- Source  : Diagramme de classes UML Savoir+ v2 (toutes les classes retenues)
--- =============================================================================
-
--- -----------------------------------------------------------------------------
--- 1. Table formule (offres d'abonnement administrables)
---    Relation : formule 1 ── 0..* abonnement
--- -----------------------------------------------------------------------------
 CREATE TABLE formule (
     id          BIGSERIAL    PRIMARY KEY,
     nom         VARCHAR(100) NOT NULL,
@@ -22,17 +11,6 @@ CREATE TABLE formule (
     CONSTRAINT chk_formule_duree CHECK (duree_mois > 0)
 );
 
-COMMENT ON TABLE formule IS 'Offre tarifaire d''abonnement (ex. Mensuel, Trimestriel, Annuel).';
-COMMENT ON COLUMN formule.prix IS 'Prix en FCFA (entier).';
-
--- -----------------------------------------------------------------------------
--- 2. Table abonnement
---    Relations :
---      - utilisateur 1 ── 0..* abonnement (souscrit)
---      - formule     1 ── 0..* abonnement
---    RG-14 : actif seulement après paiement confirmé ; résilié reste valable
---            jusqu'à date_fin.
--- -----------------------------------------------------------------------------
 CREATE TABLE abonnement (
     id                   BIGSERIAL   PRIMARY KEY,
     montant              INTEGER     NOT NULL,
@@ -57,15 +35,6 @@ CREATE TABLE abonnement (
 CREATE INDEX idx_abonnement_utilisateur_statut ON abonnement (utilisateur_id, statut);
 CREATE INDEX idx_abonnement_formule            ON abonnement (formule_id);
 
-COMMENT ON TABLE abonnement IS 'Souscription d''un élève à une formule d''abonnement.';
-COMMENT ON COLUMN abonnement.montant IS 'Montant figé lors de la souscription (en FCFA).';
-COMMENT ON COLUMN abonnement.statut IS 'Enum StatutAbonnement : EN_ATTENTE, ACTIF, RESILIE ou EXPIRE.';
-
--- -----------------------------------------------------------------------------
--- 3. Table paiement (simulation Mobile Money — RG-15)
---    Relation : abonnement 1 ◆── 0..* paiement
---    (0..* pour permettre un abonnement EN_ATTENTE avant le premier paiement.)
--- -----------------------------------------------------------------------------
 CREATE TABLE paiement (
     id                   BIGSERIAL    PRIMARY KEY,
     montant              INTEGER      NOT NULL,
@@ -87,6 +56,3 @@ CREATE TABLE paiement (
 
 CREATE INDEX idx_paiement_abonnement ON paiement (abonnement_id);
 CREATE INDEX idx_paiement_statut     ON paiement (statut);
-
-COMMENT ON TABLE paiement IS 'Paiement Mobile Money simulé (aucune donnée bancaire réelle — RG-15).';
-COMMENT ON COLUMN paiement.reference IS 'Référence fictive unique de la transaction.';
