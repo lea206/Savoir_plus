@@ -1,23 +1,22 @@
 package com.savoirplus.rechercheliste.service;
 
-/**
- * Module recherche-liste : règles de gestion.
- * À faire : ajouter @Service et les méthodes.
- */
-
 import com.savoirplus.rechercheliste.depot.ARegarderPlusTardDepot;
 import com.savoirplus.rechercheliste.dto.PlusTardDto;
 import com.savoirplus.rechercheliste.entite.ARegarderPlusTard;
 import com.savoirplus.rechercheliste.entite.ARegarderPlusTardId;
 import java.util.List;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 import com.savoirplus.rechercheliste.depot.RechercheLigne;
 import com.savoirplus.rechercheliste.dto.ReponseRechercheDto;
 import com.savoirplus.rechercheliste.dto.ResultatRechercheDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import com.savoirplus.socle.erreur.ErreurMetier;
+
+/**
+ * Module recherche-liste : règles de gestion.
+ * À faire : ajouter @Service et les méthodes.
+ */
 
 @Service
 public class RechercheListeService {
@@ -46,7 +45,7 @@ public class RechercheListeService {
     /** Ajoute une leçon à la liste (RG-8 : une seule fois par élève). */
     public void ajouter(Long utilisateurId, Long leconId) {
         if (!depot.leconAffichable(leconId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Leçon introuvable");
+            throw ErreurMetier.introuvable("Leçon introuvable");
         }
         ARegarderPlusTardId id = new ARegarderPlusTardId(utilisateurId, leconId);
         if (!depot.existsById(id)) {
