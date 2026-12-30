@@ -1,46 +1,95 @@
 package com.savoirplus.gestionlecons.entite;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
-/**
- * Table fichier_joint (module gestion-lecons, Kongni).
- * Implémentation minimale ajoutée en dépendance amont du module lecture (Mvesso-André),
- * alignée sur base-de-donnees/schema/03_gestion_lecons.sql.
- */
 @Entity
 @Table(name = "fichier_joint")
 public class FichierJoint {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    @Column(nullable = false)
-    private String nom;
+	@Column(name = "nom", nullable = false, length = 200)
+	private String nom;
 
-    @Column(nullable = false)
-    private String chemin;
+	@Column(name = "type", nullable = false, length = 50)
+	private String type;
 
-    /** Taille en octets. */
-    private Long taille;
+	@Column(name = "taille", nullable = false)
+	private Long taille;
 
-    @Column(name = "lecon_id", nullable = false)
-    private Long leconId;
+	@Column(name = "chemin", nullable = false, length = 500)
+	private String chemin;
 
-    public FichierJoint() {}
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "lecon_id", nullable = false)
+	private Lecon lecon;
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+	public FichierJoint() {
+	}
 
-    public String getNom() { return nom; }
-    public void setNom(String nom) { this.nom = nom; }
+	public FichierJoint(String nom, String type, Long taille, String chemin, Lecon lecon) {
+		this.nom = nom;
+		this.type = type;
+		this.taille = taille;
+		this.chemin = chemin;
+		this.lecon = lecon;
+	}
 
-    public String getChemin() { return chemin; }
-    public void setChemin(String chemin) { this.chemin = chemin; }
+	public Long getId() {
+		return id;
+	}
 
-    public Long getTaille() { return taille; }
-    public void setTaille(Long taille) { this.taille = taille; }
+	public void setId(Long id) {
+		this.id = id;
+	}
 
-    public Long getLeconId() { return leconId; }
-    public void setLeconId(Long leconId) { this.leconId = leconId; }
+	public String getNom() {
+		return nom;
+	}
+
+	public void setNom(String nom) {
+		this.nom = nom;
+	}
+
+	public String getType() {
+		return type;
+	}
+
+	public void setType(String type) {
+		this.type = type;
+	}
+
+	public Long getTaille() {
+		return taille;
+	}
+
+	public void setTaille(Long taille) {
+		this.taille = taille;
+	}
+
+	public String getChemin() {
+		return chemin;
+	}
+
+	public void setChemin(String chemin) {
+		this.chemin = chemin;
+	}
+
+	public Lecon getLecon() {
+		return lecon;
+	}
+
+	public void setLecon(Lecon lecon) {
+		this.lecon = lecon;
+	}
 }

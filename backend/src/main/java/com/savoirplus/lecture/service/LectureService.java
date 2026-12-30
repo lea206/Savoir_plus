@@ -4,6 +4,7 @@ import com.savoirplus.gestionlecons.depot.FichierJointDepot;
 import com.savoirplus.gestionlecons.depot.LeconDepot;
 import com.savoirplus.gestionlecons.entite.FichierJoint;
 import com.savoirplus.gestionlecons.entite.Lecon;
+import com.savoirplus.gestionlecons.entite.StatutLecon;
 import com.savoirplus.lecture.depot.CommentaireDepot;
 import com.savoirplus.lecture.depot.JAimeDepot;
 import com.savoirplus.lecture.depot.ProgressionDepot;
@@ -16,7 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.*;
 
 /**
@@ -29,7 +30,6 @@ import java.util.*;
 @Service
 public class LectureService {
 
-    private static final String STATUT_PUBLIEE = "publiee";
     private static final double SEUIL_TERMINEE = 0.90;
 
     private final LeconDepot leconDepot;
@@ -55,7 +55,7 @@ public class LectureService {
     private Lecon obtenirLeconPubliee(Long leconId) {
         Lecon lecon = leconDepot.findById(leconId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Leçon introuvable."));
-        if (!STATUT_PUBLIEE.equalsIgnoreCase(lecon.getStatut())) {
+        if (lecon.getStatut() != StatutLecon.PUBLIEE) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cette leçon n'est pas disponible.");
         }
         return lecon;
@@ -67,7 +67,7 @@ public class LectureService {
 
         long nombreJaimes = jAimeDepot.countByLeconId(leconId);
         boolean aimeParMoi = utilisateurId != null && jAimeDepot.existsByUtilisateurIdAndLeconId(utilisateurId, leconId);
-        long nombreCommentaires = commentaireDepot.countByLeconIdAndMasqueFalse(leconId);
+        long nombreCommentaires = commentaireDepot.countByLeconIdAndStatut(leconId, Commentaire.STATUT_PUBLIE);
 
         ProgressionDto progressionDto = null;
         if (utilisateurId != null) {
@@ -80,8 +80,8 @@ public class LectureService {
             .map(this::versFichierDto)
             .toList();
 
-        List<Lecon> leconsChapitre = leconDepot.findByChapitreIdAndStatutOrderByOrdreAscIdAsc(
-            lecon.getChapitreId(), STATUT_PUBLIEE
+        List<Lecon> leconsChapitre = leconDepot.findByChapitreIdAndStatutOrderByOrdreAsc(
+            lecon.getChapitreId(), StatutLecon.PUBLIEE
         );
 
         Map<Long, Progression> progressionsMap = new HashMap<>();
@@ -107,13 +107,14 @@ public class LectureService {
             })
             .toList();
 
-        List<String> objectifs = decouperObjectifs(lecon.getObjectifs());
+        List<String> objectifs = convertirObjectifs(lecon.getObjectifs());
+        String nomEnseignant = lecon.getEnseignant() != null ? lecon.getEnseignant().getNom() : null;
 
         return new LeconDetailsDto(
             lecon.getId(),
             lecon.getTitre(),
             lecon.getDescription(),
-            lecon.getEnseignant(),
+            nomEnseignant,
             objectifs,
             lecon.getFichierVideo(),
             lecon.getMiniature(),
@@ -150,7 +151,7 @@ public class LectureService {
 
         progression.setDernierePosition(position);
         progression.setTerminee(Boolean.TRUE.equals(progression.getTerminee()) || atteintSeuil);
-        progression.setDateMaj(LocalDateTime.now());
+        progression.setDateMaj(OffsetDateTime.now());
 
         Progression enregistree = progressionDepot.save(progression);
         return new ProgressionDto(
@@ -185,7 +186,7 @@ public class LectureService {
     public List<CommentaireDto> listerCommentaires(Long leconId, Long utilisateurId) {
         obtenirLeconPubliee(leconId);
 
-        return commentaireDepot.findByLeconIdAndMasqueFalseOrderByDateCommentaireDesc(leconId).stream()
+        return commentaireDepot.findByLeconIdAndStatutOrderByDateCommentaireDesc(leconId, Commentaire.STATUT_PUBLIE).stream()
             .map(c -> new CommentaireDto(
                 c.getId(),
                 c.getTexte(),
@@ -232,7 +233,7 @@ public class LectureService {
     @Transactional(readOnly = true)
     public double calculerTauxProgressionChapitre(Long utilisateurId, Long chapitreId) {
         if (utilisateurId == null) return 0.0;
-        List<Lecon> lecons = leconDepot.findByChapitreIdAndStatutOrderByOrdreAscIdAsc(chapitreId, STATUT_PUBLIEE);
+        List<Lecon> lecons = leconDepot.findByChapitreIdAndStatutOrderByOrdreAsc(chapitreId, StatutLecon.PUBLIEE);
         if (lecons.isEmpty()) return 0.0;
         long terminees = lecons.stream()
             .filter(l -> progressionDepot.findByUtilisateurIdAndLeconId(utilisateurId, l.getId())
@@ -252,9 +253,10 @@ public class LectureService {
         return new FichierJointDto(f.getId(), f.getNom(), f.getChemin(), f.getTaille());
     }
 
-    private List<String> decouperObjectifs(String objectifs) {
-        if (objectifs == null || objectifs.isBlank()) return List.of();
-        return Arrays.stream(objectifs.split("\\r?\\n"))
+    private List<String> convertirObjectifs(String[] objectifs) {
+        if (objectifs == null || objectifs.length == 0) return List.of();
+        return Arrays.stream(objectifs)
+            .filter(Objects::nonNull)
             .map(String::trim)
             .filter(s -> !s.isEmpty())
             .toList();

@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.List;
 
 /**
@@ -32,7 +32,7 @@ public final class LectureDtos {
         Long leconId,
         Integer dernierePosition,
         Boolean terminee,
-        LocalDateTime dateMaj
+        OffsetDateTime dateMaj
     ) {}
 
     public record RequeteProgression(
@@ -49,7 +49,7 @@ public final class LectureDtos {
     public record CommentaireDto(
         Long id,
         String texte,
-        LocalDateTime dateCommentaire,
+        OffsetDateTime dateCommentaire,
         Long utilisateurId,
         boolean estAuteur
     ) {}
@@ -71,7 +71,7 @@ public final class LectureDtos {
         Integer duree,
         Integer ordre,
         Boolean reserveeAbonnes,
-        LocalDateTime datePublication,
+        OffsetDateTime datePublication,
         Integer nombreVues,
         Long chapitreId,
         long nombreJaimes,

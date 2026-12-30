@@ -1,0 +1,214 @@
+% Source du PDF : pdflatex Repartition_et_guide_Git.tex (deux fois)
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage[french]{babel}\usepackage{lmodern,textcomp}
+\usepackage[margin=1.8cm]{geometry}\usepackage{array,longtable,booktabs,xcolor,pdflscape,enumitem,url,listings,titlesec,microtype}
+\usepackage[hidelinks]{hyperref}
+\definecolor{b}{HTML}{1D4ED8}\definecolor{g}{HTML}{F1F5F9}
+\titleformat{\section}{\Large\bfseries\color{b}}{\thesection.}{.5em}{}\titleformat{\subsection}{\large\bfseries\color{b}}{}{0em}{}
+\setlist{nosep,leftmargin=1.4em}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\urlstyle{tt}
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{g},frame=single,rulecolor=\color{g},framesep=5pt,columns=fullflexible,keepspaces,showstringspaces=false}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\title{\color{b}\bfseries Savoir+ : répartition du travail et guide Git}\author{Groupe Savoir+, Programmation Web N4}\date{Version du 23 décembre 2026}
+\begin{document}\maketitle\thispagestyle{plain}
+\textbf{Cette version remplace celle du 22 décembre.} Deux changements :
+\begin{itemize}\item \textbf{Kongni est responsable de toute la base de données}, en plus de son module. Personne d'autre ne modifie \path{base-de-donnees/}.\item \textbf{Les maquettes Figma sont à livrer en deux versions : mobile et desktop.}\end{itemize}
+
+Chaque membre est responsable d'un module : ses pages, son back-end et les entités Java de ses tables. \textbf{Vous ne modifiez que les fichiers de votre fiche.} Pour changer un fichier d'un autre, demandez à son responsable.
+
+\begin{enumerate}\item Trouvez votre ligne dans le tableau (partie 1).\item Lisez votre fiche (partie 4).\item Suivez le guide Git (partie 5) pour récupérer et envoyer votre travail.\end{enumerate}
+Références : maquettes mobile et ordinateur des 38 écrans, et cahier des charges v1.2, dans \path{docs/}. Les écrans 21, 37 et 38 font partie des éléments communs (partie 2).
+\begin{landscape}\section{Tableau de répartition}\small
+Les scripts SQL des 23 tables sont écrits par \textbf{Kongni}. La dernière colonne indique qui écrit les \textbf{entités Java} de chaque table.
+\begin{longtable}{@{}L{2.1cm}L{3.5cm}L{2.5cm}L{5.4cm}L{6.3cm}L{4.1cm}@{}}\toprule\textbf{Membre}&\textbf{Branche}&\textbf{Module}&\textbf{Pages front-end}&\textbf{Back-end}&\textbf{Tables du module}\\\midrule\endhead
+\textbf{Abondo}&\texttt{Binome-Abondo}&auth&02 Connexion ; 03 Inscription ; 04 Mot de passe oublié (facultatif) ; 05 Réinitialisation (facultatif)&\path{/api/auth/inscription}\newline \path{/api/auth/connexion}\newline \path{/api/auth/mot-de-passe-oublie}\newline \path{/api/auth/reinitialisation}&\texttt{utilisateur}, \texttt{jeton\_reinitialisation}\\\addlinespace[2pt]
+\textbf{Fokou}&\texttt{Binome-Fokou}&taxonomie&26 Systèmes éducatifs ; 27 Cycles ; 28 Classes ; 29 Matières ; 30 Chapitres&\path{/api/admin/taxonomie/...}&\texttt{systeme\_educatif}, \texttt{cycle}, \texttt{classe}, \texttt{matiere}, \texttt{classe\_matiere}, \texttt{chapitre}\\\addlinespace[2pt]
+\textbf{Fonkeu}&\texttt{Binome-Fonkeu}&catalogue&07 Exploration ; 08 Systèmes ; 09 Classes ; 10 Matières ; 11 Chapitres ; 12 Vidéos du chapitre&\path{/api/catalogue/systemes}\newline \path{/api/catalogue/...}&aucune (lecture)\\\addlinespace[2pt]
+\textbf{Kenne}&\texttt{Binome-Kenne}&accueil&01 Page d'accueil publique ; 06 Tableau de bord élève&\path{/api/vitrine}\newline \path{/api/accueil}&aucune (lecture)\\\addlinespace[2pt]
+\textbf{Kongni}&\texttt{Binome-Kongni}&gestion-lecons et base de données&31 Leçons et vidéos ; 32 Ajout d'une leçon ; 33 Modification d'une leçon&\path{/api/admin/lecons}&\textbf{SQL des 23 tables}, \texttt{lecon}, \texttt{enseignant}, \texttt{fichier\_joint}, \texttt{partie\_video}, \texttt{version\_video}\\\addlinespace[2pt]
+\textbf{Kotchap}&\texttt{Binome-Kotchap}&recherche-liste&15 Recherche et filtres ; 16 Ma liste et historique&\path{/api/recherche}\newline \path{/api/plus-tard}\newline \path{/api/historique}&\texttt{a\_regarder\_plus\_tard}\\\addlinespace[2pt]
+\textbf{Kouam}&\texttt{Binome-Kouam}&abonnements&18 Abonnement ; 19 Paiement simulé ; 20 Leçon réservée ; 34 Gestion des abonnements&\path{/api/abonnements}\newline \path{/api/admin/abonnements}&\texttt{formule}, \texttt{abonnement}, \texttt{paiement}\\\addlinespace[2pt]
+\textbf{Megouo}&\texttt{Binome-Megouo}&utilisateurs&17 Profil élève ; 24 Gestion des utilisateurs ; 25 Détails d'un utilisateur ; 36 Profil administrateur et paramètres&\path{/api/profil}\newline \path{/api/admin/utilisateurs}&\texttt{parametres\_plateforme}\\\addlinespace[2pt]
+\textbf{Mvesso-André}&\texttt{Binome-Mvesso-Andre}&lecture&13 Détails d'une leçon ; 14 Lecture vidéo et commentaires&\path{/api/lecons/{id}}\newline \path{/api/lecons/{id}/progression}\newline \path{/api/lecons/{id}/jaime}\newline \path{/api/lecons/{id}/commentaires}&\texttt{progression}, \texttt{j\_aime}, \texttt{commentaire}\\\addlinespace[2pt]
+\textbf{Tchouli}&\texttt{Binome-Tchouli}&pilotage&22 Tableau de bord administrateur ; 23 Statistiques (facultatif) ; 35 Modération des commentaires&\path{/api/admin/tableau-de-bord}\newline \path{/api/admin/statistiques}\newline \path{/api/admin/commentaires}\newline \path{/api/commentaires/{id}/signalement}&\texttt{signalement}, \texttt{historique\_modification}\\\addlinespace[2pt]
+\bottomrule\end{longtable}\end{landscape}
+\section{Parties communes : un seul responsable}
+\begin{tabular}{@{}L{8.6cm}L{4cm}L{3.6cm}@{}}\toprule\textbf{Partie commune}&\textbf{Responsable}&\textbf{État}\\\midrule
+\textbf{Base de données : schéma, données de démonstration, évolutions}&\textbf{Kongni}&à fusionner en premier\\
+Vérification automatique des pull requests&Kongni&à fusionner\\
+Mises en page, menus, styles, client API, \texttt{App.tsx}, configuration&Kenne&en ligne\\
+Session côté front-end, carte d'une leçon, fil d'Ariane&Kenne&en ligne\\
+Configuration CORS, médias, erreurs de l'API&Kenne&en ligne\\
+Sécurité côté serveur, JWT, rôles&Abondo&à faire en premier\\
+README d'installation&Kouam&à faire en premier\\
+États (écran 21), accès refusé (37), page 404 (38)&Kotchap&ensuite\\\bottomrule\end{tabular}
+
+\textbf{Besoin d'une colonne ou d'une table ?} Demandez à Kongni. Ne modifiez pas les scripts SQL vous-même.
+
+\textbf{Vos entités Java} doivent correspondre exactement aux scripts SQL, sinon le serveur ne démarre pas.
+
+\textbf{Besoin d'une donnée d'un autre module ?} Utilisez le service de ce module.
+
+\textbf{Besoin d'une nouvelle bibliothèque ?} Demandez à Kenne : \texttt{package.json} et \texttt{pom.xml} n'ont qu'un responsable.
+
+\textbf{Comment utiliser le socle ?} Lisez \path{frontend/README.md} : il montre comment écrire une page, appeler l'API et voir vos pages sans connexion.
+\section{Ordre de travail proposé}
+\begin{tabular}{@{}L{3.4cm}L{13cm}@{}}\toprule\textbf{Date}&\textbf{À livrer}\\\midrule
+23 décembre&Kongni : base de données dans develop. Chacun : maquettes Figma mobile et desktop de ses écrans, puis entités Java.\\
+24 et 25 décembre&Libre.\\
+26 au 28 décembre&Chacun : pages et back-end de son module. Les fonctions obligatoires passent avant les écrans facultatifs et les bonus.\\
+29 et 30 décembre&Tests, corrections et essai d'installation avec le README.\\
+31 décembre&Livraison.\\\bottomrule\end{tabular}
+\subsection{Livrer ses maquettes Figma}
+Pour \textbf{chaque écran} de votre fiche, livrez deux versions :
+\begin{itemize}\item \textbf{mobile} : 390 \texttimes{} 844 pixels ;\item \textbf{desktop} : 1440 \texttimes{} 900 pixels.\end{itemize}
+Déposez le lien Figma ou les exports dans \path{docs/maquettes/VOTRE-MODULE/}, dans deux dossiers : \path{mobile/} et \path{desktop/}. Les noms commencent par le numéro de l'écran, par exemple \path{02-connexion.png}. Un lien va dans un fichier \path{lien-figma.md}.
+\clearpage\section{Fiches par membre}
+\begin{minipage}{\textwidth}\subsection{Abondo : module auth}
+Branche : \texttt{Binome-Abondo} \quad Écrans : 02, 03, 04, 05\\Entités Java des tables : \texttt{utilisateur}, \texttt{jeton\_reinitialisation}
+
+\textbf{Fichiers à modifier}\begin{itemize}\item \path{frontend/src/modules/auth/}\item \path{backend/src/main/java/com/savoirplus/auth/}\item \path{docs/maquettes/auth/} (à créer)
+\item \path{backend/src/main/java/com/savoirplus/socle/securite/} : Spring Security, JWT, rôles
+\end{itemize}\textbf{À livrer}\begin{itemize}\item \textbf{Maquettes Figma de ses écrans, en version mobile et en version desktop}\item Inscription d'un élève avec sa classe, connexion et déconnexion\item Mots de passe hachés avec BCrypt, jeton JWT\item Routes et pages \texttt{/admin} refusées à un élève\end{itemize}\textbf{Dépend de}\begin{itemize}\item Kongni : scripts SQL et données de démonstration\item Fokou : entité Classe\item Fonkeu : liste publique des systèmes, cycles et classes pour l'inscription\item Kenne : session et configuration CORS\end{itemize}
+
+\textbf{Pull request :} \url{https://github.com/lea206/Savoir_plus/compare/develop...Binome-Abondo?expand=1}\end{minipage}\par\vspace{12pt}
+\begin{minipage}{\textwidth}\subsection{Fokou : module taxonomie}
+Branche : \texttt{Binome-Fokou} \quad Écrans : 26, 27, 28, 29, 30\\Entités Java des tables : \texttt{systeme\_educatif}, \texttt{cycle}, \texttt{classe}, \texttt{matiere}, \texttt{classe\_matiere}, \texttt{chapitre}
+
+\textbf{Fichiers à modifier}\begin{itemize}\item \path{frontend/src/modules/taxonomie/}\item \path{backend/src/main/java/com/savoirplus/taxonomie/}\item \path{docs/maquettes/taxonomie/} (à créer)
+\end{itemize}\textbf{À livrer}\begin{itemize}\item \textbf{Maquettes Figma de ses écrans, en version mobile et en version desktop}\item Ajouter, modifier et supprimer à chaque niveau\item Rattacher une matière à une ou plusieurs classes\item Refus de supprimer un élément qui contient encore des éléments\end{itemize}\textbf{Dépend de}\begin{itemize}\item Kongni : scripts SQL et données de démonstration\item Kenne : mise en page admin\item Abondo : protection des routes admin\end{itemize}
+
+\textbf{Pull request :} \url{https://github.com/lea206/Savoir_plus/compare/develop...Binome-Fokou?expand=1}\end{minipage}\par\vspace{12pt}
+\begin{minipage}{\textwidth}\subsection{Fonkeu : module catalogue}
+Branche : \texttt{Binome-Fonkeu} \quad Écrans : 07, 08, 09, 10, 11, 12\\Entités Java des tables : aucune
+
+\textbf{Fichiers à modifier}\begin{itemize}\item \path{frontend/src/modules/catalogue/}\item \path{backend/src/main/java/com/savoirplus/catalogue/}\item \path{docs/maquettes/catalogue/} (à créer)
+\end{itemize}\textbf{À livrer}\begin{itemize}\item \textbf{Maquettes Figma de ses écrans, en version mobile et en version desktop}\item Navigation du système éducatif jusqu'à la leçon, avec fil d'Ariane\item Seules les leçons publiées sont visibles\item Liste des systèmes, cycles et classes accessible sans connexion\end{itemize}\textbf{Dépend de}\begin{itemize}\item Fokou : entités des niveaux\item Kongni : entité Lecon et données de démonstration\item Mvesso-André : progression affichée par matière et chapitre\item Kenne : carte d'une leçon et fil d'Ariane\end{itemize}
+
+\textbf{Pull request :} \url{https://github.com/lea206/Savoir_plus/compare/develop...Binome-Fonkeu?expand=1}\end{minipage}\par\vspace{12pt}
+\begin{minipage}{\textwidth}\subsection{Kenne : module accueil}
+Branche : \texttt{Binome-Kenne} \quad Écrans : 01, 06\\Entités Java des tables : aucune
+
+\textbf{Fichiers à modifier}\begin{itemize}\item \path{frontend/src/modules/accueil/}\item \path{backend/src/main/java/com/savoirplus/accueil/}\item \path{docs/maquettes/accueil/} (à créer)
+\item \path{frontend/src/App.tsx} : assemblage des routes
+\item \path{frontend/src/main.tsx} : démarrage
+\item \path{frontend/src/index.css} : styles communs
+\item \path{frontend/src/vite-env.d.ts} : types Vite
+\item \path{frontend/src/socle/mise-en-page/} : en-têtes et menus
+\item \path{frontend/src/socle/api/} : client API
+\item \path{frontend/src/socle/session/} : session côté front-end
+\item \path{frontend/src/socle/styles/} : styles des maquettes
+\item \path{frontend/src/socle/theme/} : thème clair et sombre
+\item \path{frontend/src/socle/composants/CarteLecon.tsx} : carte d'une leçon
+\item \path{frontend/src/socle/composants/FilAriane.tsx} : fil d'Ariane
+\item \path{frontend/src/socle/composants/PageAFaire.tsx} : page provisoire
+\item \path{backend/src/main/java/com/savoirplus/socle/config/} : CORS et dossier des médias
+\item \path{backend/src/main/java/com/savoirplus/socle/erreur/} : erreurs communes de l'API
+\item \path{frontend/public/} : images et logo
+\item \path{frontend/*} : configuration à la racine de \texttt{frontend}, dont \texttt{package.json}
+\item \path{backend/*} : configuration Maven à la racine de \texttt{backend}
+\item \path{backend/src/main/java/com/savoirplus/BackendApplication.java} : démarrage du serveur
+\item \path{backend/src/main/resources/} : \texttt{application.properties}
+\item \path{backend/src/test/} : tests du démarrage et du socle
+\item \path{.gitignore} : fichiers ignorés
+\item \path{docs/} : documents, sauf les maquettes de chaque module et le diagramme de classes
+\end{itemize}\textbf{À livrer}\begin{itemize}\item \textbf{Maquettes Figma de ses écrans, en version mobile et en version desktop}\item Socle commun (déjà en ligne)\item Page publique et tableau de bord avec les nouvelles leçons de la classe\item Relecture des pull requests, puis fusion de develop dans main\end{itemize}\textbf{Dépend de}\begin{itemize}\item Abondo : connexion et protection des routes\item Kongni : entité Lecon\item Mvesso-André : progression\item Kotchap : nombre de leçons gardées\end{itemize}
+
+\textbf{Pull request :} \url{https://github.com/lea206/Savoir_plus/compare/develop...Binome-Kenne?expand=1}\end{minipage}\par\vspace{12pt}
+\begin{minipage}{\textwidth}\subsection{Kongni : module gestion-lecons et base de données}
+Branche : \texttt{Binome-Kongni} \quad Écrans : 31, 32, 33\\Entités Java des tables : \texttt{lecon}, \texttt{enseignant}, \texttt{fichier\_joint}, \texttt{partie\_video}, \texttt{version\_video}
+
+\textbf{Fichiers à modifier}\begin{itemize}\item \path{frontend/src/modules/gestion-lecons/}\item \path{backend/src/main/java/com/savoirplus/gestionlecons/}\item \path{docs/maquettes/gestion-lecons/} (à créer)
+\item \path{base-de-donnees/} : toute la base : schéma des 23 tables, données de démonstration, guide
+\item \texttt{docs/conception/diagrammes/diagramme de classe/} : diagramme de classes
+\item \path{.github/workflows/} : vérification automatique des pull requests
+\end{itemize}\textbf{À livrer}\begin{itemize}\item \textbf{Maquettes Figma de ses écrans, en version mobile et en version desktop}\item \textbf{Base de données, en premier :} schéma des 23 tables et données de démonstration (déjà sur sa branche, à fusionner dans develop)\item Modifications de la base demandées par les autres membres\item Ajouter, modifier et supprimer une leçon\item Envoi et stockage des vidéos MP4 et des fichiers joints\item Statuts des leçons, leçon réservée aux abonnés\end{itemize}\textbf{Dépend de}\begin{itemize}\item Fokou : entité Chapitre\item Kenne : dossier des médias et mise en page admin\item Abondo : protection des routes admin\end{itemize}
+
+\textbf{Pull request :} \url{https://github.com/lea206/Savoir_plus/compare/develop...Binome-Kongni?expand=1}\end{minipage}\par\vspace{12pt}
+\begin{minipage}{\textwidth}\subsection{Kotchap : module recherche-liste}
+Branche : \texttt{Binome-Kotchap} \quad Écrans : 15, 16\\Entités Java des tables : \texttt{a\_regarder\_plus\_tard}
+
+\textbf{Fichiers à modifier}\begin{itemize}\item \path{frontend/src/modules/recherche-liste/}\item \path{backend/src/main/java/com/savoirplus/rechercheliste/}\item \path{docs/maquettes/recherche-liste/} (à créer)
+\item \path{frontend/src/socle/composants/EtatChargement.tsx} : écran 21
+\item \path{frontend/src/socle/composants/EtatVide.tsx} : écran 21
+\item \path{frontend/src/socle/composants/EtatErreur.tsx} : écran 21
+\item \path{frontend/src/socle/composants/EtatHorsConnexion.tsx} : écran 21
+\item \path{frontend/src/socle/pages/} : écrans 37 Accès refusé et 38 Page 404
+\end{itemize}\textbf{À livrer}\begin{itemize}\item \textbf{Maquettes Figma de ses écrans, en version mobile et en version desktop}\item Recherche par mots-clés, filtres par matière et par chapitre\item Ajouter et retirer une leçon de \og À regarder plus tard\fg{}\item Historique des leçons vues\end{itemize}\textbf{Dépend de}\begin{itemize}\item Kongni : scripts SQL et entité Lecon\item Mvesso-André : entité Progression pour l'historique\item Kenne : carte d'une leçon\end{itemize}
+
+\textbf{Pull request :} \url{https://github.com/lea206/Savoir_plus/compare/develop...Binome-Kotchap?expand=1}\end{minipage}\par\vspace{12pt}
+\begin{minipage}{\textwidth}\subsection{Kouam : module abonnements}
+Branche : \texttt{Binome-Kouam} \quad Écrans : 18, 19, 20, 34\\Entités Java des tables : \texttt{formule}, \texttt{abonnement}, \texttt{paiement}
+
+\textbf{Fichiers à modifier}\begin{itemize}\item \path{frontend/src/modules/abonnements/}\item \path{backend/src/main/java/com/savoirplus/abonnements/}\item \path{docs/maquettes/abonnements/} (à créer)
+\item \path{README.md} : guide d'installation du projet
+\end{itemize}\textbf{À livrer}\begin{itemize}\item \textbf{Maquettes Figma de ses écrans, en version mobile et en version desktop}\item README qui permet d'installer et de démarrer le projet, à faire en premier\item Souscription avec paiement simulé, résiliation et réactivation\item Service qui dit si un élève a un abonnement actif\end{itemize}\textbf{Dépend de}\begin{itemize}\item Kongni : scripts SQL et données de démonstration\item Abondo : entité Utilisateur\item Kenne : mises en page\end{itemize}
+
+\textbf{Pull request :} \url{https://github.com/lea206/Savoir_plus/compare/develop...Binome-Kouam?expand=1}\end{minipage}\par\vspace{12pt}
+\begin{minipage}{\textwidth}\subsection{Megouo : module utilisateurs}
+Branche : \texttt{Binome-Megouo} \quad Écrans : 17, 24, 25, 36\\Entités Java des tables : \texttt{parametres\_plateforme}
+
+\textbf{Fichiers à modifier}\begin{itemize}\item \path{frontend/src/modules/utilisateurs/}\item \path{backend/src/main/java/com/savoirplus/utilisateurs/}\item \path{docs/maquettes/utilisateurs/} (à créer)
+\end{itemize}\textbf{À livrer}\begin{itemize}\item \textbf{Maquettes Figma de ses écrans, en version mobile et en version desktop}\item Modifier son profil, sa classe et son mot de passe\item Lister, désactiver et réactiver les comptes\item Paramètres de la plateforme (facultatif)\end{itemize}\textbf{Dépend de}\begin{itemize}\item Kongni : scripts SQL et données de démonstration\item Abondo : entité Utilisateur et sécurité\item Fokou : entité Classe\item Mvesso-André : progression et commentaires\item Kouam : paiements d'un élève\end{itemize}
+
+\textbf{Pull request :} \url{https://github.com/lea206/Savoir_plus/compare/develop...Binome-Megouo?expand=1}\end{minipage}\par\vspace{12pt}
+\begin{minipage}{\textwidth}\subsection{Mvesso-André : module lecture}
+Branche : \texttt{Binome-Mvesso-Andre} \quad Écrans : 13, 14\\Entités Java des tables : \texttt{progression}, \texttt{j\_aime}, \texttt{commentaire}
+
+\textbf{Fichiers à modifier}\begin{itemize}\item \path{frontend/src/modules/lecture/}\item \path{backend/src/main/java/com/savoirplus/lecture/}\item \path{docs/maquettes/lecture/} (à créer)
+\end{itemize}\textbf{À livrer}\begin{itemize}\item \textbf{Maquettes Figma de ses écrans, en version mobile et en version desktop}\item Lecteur vidéo avec reprise à la dernière position\item Position enregistrée toutes les 10 secondes, leçon terminée à 90 \%\item J'aime et commentaires (500 caractères au plus)\end{itemize}\textbf{Dépend de}\begin{itemize}\item Kongni : scripts SQL, entité Lecon et vidéos\item Abondo : entité Utilisateur\item Kouam : contrôle de l'abonnement actif\item Tchouli : route de signalement d'un commentaire\end{itemize}
+
+\textbf{Pull request :} \url{https://github.com/lea206/Savoir_plus/compare/develop...Binome-Mvesso-Andre?expand=1}\end{minipage}\par\vspace{12pt}
+\begin{minipage}{\textwidth}\subsection{Tchouli : module pilotage}
+Branche : \texttt{Binome-Tchouli} \quad Écrans : 22, 23, 35\\Entités Java des tables : \texttt{signalement}, \texttt{historique\_modification}
+
+\textbf{Fichiers à modifier}\begin{itemize}\item \path{frontend/src/modules/pilotage/}\item \path{backend/src/main/java/com/savoirplus/pilotage/}\item \path{docs/maquettes/pilotage/} (à créer)
+\end{itemize}\textbf{À livrer}\begin{itemize}\item \textbf{Maquettes Figma de ses écrans, en version mobile et en version desktop}\item Garder, masquer ou supprimer un commentaire signalé\item Signalement d'un commentaire par un élève\item Indicateurs et activité récente du tableau de bord administrateur\end{itemize}\textbf{Dépend de}\begin{itemize}\item Kongni : scripts SQL et entité Lecon\item Mvesso-André : entité Commentaire\item Abondo : entité Utilisateur\item Kouam : abonnements actifs\end{itemize}
+
+\textbf{Pull request :} \url{https://github.com/lea206/Savoir_plus/compare/develop...Binome-Tchouli?expand=1}\end{minipage}\par\vspace{12pt}
+\clearpage\enlargethispage{2.2cm}\setlength{\parskip}{2pt}\titlespacing*{\subsection}{0pt}{6pt}{3pt}\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=4pt,belowskip=4pt}\section{Guide Git}
+Remplacez \texttt{Binome-Nom} par votre branche. N'utilisez jamais \texttt{-{}-force}.
+\subsection{A. La première fois : sauvegarder, puis récupérer sa branche}
+Déjà fait ? Passez à l'étape B. Vous avez déjà le dépôt sur votre PC :
+\begin{lstlisting}
+git switch Binome-Nom
+git switch -c sauvegarde-Nom
+git add -A
+git commit -m "sauvegarde avant nouvelle structure"
+git push -u origin sauvegarde-Nom
+git switch Binome-Nom
+git pull --ff-only
+\end{lstlisting}
+\og Rien à valider\fg{} au moment du commit est normal : continuez. Si \texttt{git pull} échoue, arrêtez-vous et prévenez Kenne. Ne fusionnez jamais la branche \texttt{sauvegarde-Nom} : elle contient les anciens fichiers.
+
+Vous n'avez pas encore le dépôt :
+\begin{lstlisting}
+git clone https://github.com/lea206/Savoir_plus.git
+cd Savoir_plus
+git switch Binome-Nom
+\end{lstlisting}
+\subsection{B. Avant de travailler : se mettre à jour depuis develop}
+\begin{lstlisting}
+git switch Binome-Nom
+git pull
+git fetch origin
+git merge origin/develop
+\end{lstlisting}
+En cas de conflit, annulez avec \texttt{git merge -{}-abort} et prévenez Kenne.
+\subsection{C. Enregistrer et envoyer son travail}
+\begin{lstlisting}
+git status
+git add chemin/de/mes/fichiers
+git commit -m "feat(module): ce que j'ai fait"
+git push
+\end{lstlisting}
+Vérifiez avec \texttt{git status} que seuls les fichiers de votre fiche sont modifiés. Faites de petits commits, sous votre propre nom.
+\subsection{D. Proposer son travail : pull request vers develop}
+\begin{enumerate}\item Refaites l'étape B, puis \texttt{git push}.\item Vérifiez que le projet compile (sous Windows, \texttt{mvnw.cmd} remplace \texttt{./mvnw}) :
+\begin{lstlisting}
+cd frontend && npm install && npm run lint && npm run build
+cd ../backend && ./mvnw -DskipTests package
+\end{lstlisting}
+\item Ouvrez le lien de votre fiche. Vérifiez \textbf{base : develop} et \textbf{compare : Binome-Nom}.\item Cliquez sur \textbf{Create pull request} et prévenez Kenne. Ne fusionnez pas vous-même.\end{enumerate}
+\subsection{E. Validation par Kenne}
+\begin{enumerate}\item Relire la pull request : seuls les fichiers de la fiche doivent changer.\item Fusionner dans \texttt{develop} avec \textbf{Create a merge commit}. Ne pas utiliser \og Squash\fg{} et ne pas supprimer la branche du membre.\item Quand \texttt{develop} est stable, ouvrir la pull request vers \texttt{main} : \url{https://github.com/lea206/Savoir_plus/compare/main...develop?expand=1}\end{enumerate}
+\end{document}

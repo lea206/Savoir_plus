@@ -10,7 +10,7 @@ import java.util.List;
  * Utilisé aussi par les modules utilisateurs (Megouo) et pilotage (Tchouli).
  */
 public interface CommentaireDepot extends JpaRepository<Commentaire, Long> {
-    List<Commentaire> findByLeconIdAndMasqueFalseOrderByDateCommentaireDesc(Long leconId);
+    List<Commentaire> findByLeconIdAndStatutOrderByDateCommentaireDesc(Long leconId, String statut);
     List<Commentaire> findByUtilisateurIdOrderByDateCommentaireDesc(Long utilisateurId);
-    long countByLeconIdAndMasqueFalse(Long leconId);
+    long countByLeconIdAndStatut(Long leconId, String statut);
 }

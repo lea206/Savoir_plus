@@ -1,5 +1,6 @@
-// Module accueil : appels à l'API. Utiliser le client commun de src/socle/api/client.ts.
-// Routes prévues :
-//   GET /api/vitrine
-//   GET /api/accueil
-export {};
+// Module accueil : appels à l'API.
+import { api } from '@/src/socle/api/client';
+import type { TableauDeBord, Vitrine } from './types';
+
+export const lireVitrine = () => api.get<Vitrine>('/vitrine');
+export const lireTableauDeBord = () => api.get<TableauDeBord>('/accueil');

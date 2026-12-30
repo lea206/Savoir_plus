@@ -11,7 +11,7 @@ import java.util.Optional;
  * Utilisé aussi par les modules accueil (Kenne), catalogue (Fonkeu),
  * recherche-liste (Kotchap) et utilisateurs (Megouo).
  */
-public interface ProgressionDepot extends JpaRepository<Progression, Long> {
+public interface ProgressionDepot extends JpaRepository<Progression, Progression.ProgressionId> {
     Optional<Progression> findByUtilisateurIdAndLeconId(Long utilisateurId, Long leconId);
     List<Progression> findByUtilisateurIdOrderByDateMajDesc(Long utilisateurId);
     long countByUtilisateurIdAndTermineeTrue(Long utilisateurId);

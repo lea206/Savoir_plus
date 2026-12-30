@@ -1,15 +1,58 @@
--- Module abonnements
--- À exécuter après : 02_auth
--- Les colonnes sont indicatives (cahier des charges v1.2 et maquettes).
+CREATE TABLE formule (
+    id          BIGSERIAL    PRIMARY KEY,
+    nom         VARCHAR(100) NOT NULL,
+    prix        INTEGER      NOT NULL,
+    duree_mois  INTEGER      NOT NULL,
+    avantages   TEXT[]       NOT NULL DEFAULT '{}',
+    active      BOOLEAN      NOT NULL DEFAULT TRUE,
 
--- Table formule
---   id, nom, prix, duree_mois, avantages, active
--- À faire : CREATE TABLE formule (...);
+    CONSTRAINT uq_formule_nom   UNIQUE (nom),
+    CONSTRAINT chk_formule_prix CHECK (prix > 0),
+    CONSTRAINT chk_formule_duree CHECK (duree_mois > 0)
+);
 
--- Table abonnement
---   id, montant, date_debut, date_fin, statut, formule_id, utilisateur_id
--- À faire : CREATE TABLE abonnement (...);
+CREATE TABLE abonnement (
+    id                   BIGSERIAL   PRIMARY KEY,
+    montant              INTEGER     NOT NULL,
+    date_debut           DATE        NOT NULL,
+    date_fin             DATE        NOT NULL,
+    statut               VARCHAR(20) NOT NULL DEFAULT 'EN_ATTENTE',
+    renouvellement_auto  BOOLEAN     NOT NULL DEFAULT FALSE,
+    formule_id           BIGINT      NOT NULL,
+    utilisateur_id       BIGINT      NOT NULL,
 
--- Table paiement
---   id, montant, date_paiement, operateur, numero_mobile_money, reference, statut, abonnement_id
--- À faire : CREATE TABLE paiement (...);
+    CONSTRAINT fk_abonnement_formule
+        FOREIGN KEY (formule_id) REFERENCES formule (id)
+        ON DELETE RESTRICT,
+    CONSTRAINT fk_abonnement_utilisateur
+        FOREIGN KEY (utilisateur_id) REFERENCES utilisateur (id)
+        ON DELETE RESTRICT,
+    CONSTRAINT chk_abonnement_montant CHECK (montant >= 0),
+    CONSTRAINT chk_abonnement_dates   CHECK (date_fin >= date_debut),
+    CONSTRAINT chk_abonnement_statut  CHECK (statut IN ('EN_ATTENTE', 'ACTIF', 'RESILIE', 'EXPIRE'))
+);
+
+CREATE INDEX idx_abonnement_utilisateur_statut ON abonnement (utilisateur_id, statut);
+CREATE INDEX idx_abonnement_formule            ON abonnement (formule_id);
+
+CREATE TABLE paiement (
+    id                   BIGSERIAL    PRIMARY KEY,
+    montant              INTEGER      NOT NULL,
+    date_paiement        TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    operateur            VARCHAR(20)  NOT NULL,
+    numero_mobile_money  VARCHAR(30)  NOT NULL,
+    reference            VARCHAR(100) NOT NULL,
+    statut               VARCHAR(20)  NOT NULL DEFAULT 'EN_ATTENTE',
+    abonnement_id        BIGINT       NOT NULL,
+
+    CONSTRAINT uq_paiement_reference UNIQUE (reference),
+    CONSTRAINT fk_paiement_abonnement
+        FOREIGN KEY (abonnement_id) REFERENCES abonnement (id)
+        ON DELETE RESTRICT,
+    CONSTRAINT chk_paiement_montant   CHECK (montant > 0),
+    CONSTRAINT chk_paiement_operateur CHECK (operateur IN ('ORANGE_MONEY', 'MTN_MOMO')),
+    CONSTRAINT chk_paiement_statut    CHECK (statut IN ('EN_ATTENTE', 'REUSSI', 'ECHOUE'))
+);
+
+CREATE INDEX idx_paiement_abonnement ON paiement (abonnement_id);
+CREATE INDEX idx_paiement_statut     ON paiement (statut);

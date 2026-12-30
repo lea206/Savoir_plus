@@ -1,29 +1,24 @@
 package com.savoirplus.lecture.entite;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import java.io.Serializable;
+import java.time.OffsetDateTime;
+import java.util.Objects;
 
 /**
  * Table progression (module lecture, Mvesso-André).
- * Couple unique (utilisateur_id, lecon_id).
+ * Clé primaire composite (utilisateur_id, lecon_id), alignée sur 04_lecture.sql.
  */
 @Entity
-@Table(
-    name = "progression",
-    uniqueConstraints = @UniqueConstraint(
-        name = "uq_progression_utilisateur_lecon",
-        columnNames = {"utilisateur_id", "lecon_id"}
-    )
-)
+@Table(name = "progression")
+@IdClass(Progression.ProgressionId.class)
 public class Progression {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
     @Column(name = "utilisateur_id", nullable = false)
     private Long utilisateurId;
 
+    @Id
     @Column(name = "lecon_id", nullable = false)
     private Long leconId;
 
@@ -36,7 +31,16 @@ public class Progression {
     private Boolean terminee = false;
 
     @Column(name = "date_maj", nullable = false)
-    private LocalDateTime dateMaj = LocalDateTime.now();
+    private OffsetDateTime dateMaj = OffsetDateTime.now();
+
+    @Column(name = "temps_visionne", nullable = false)
+    private Integer tempsVisionne = 0;
+
+    @Column(name = "qualite_choisie", length = 10)
+    private String qualiteChoisie;
+
+    @Column(name = "appareil", length = 100)
+    private String appareil;
 
     public Progression() {}
 
@@ -45,11 +49,9 @@ public class Progression {
         this.leconId = leconId;
         this.dernierePosition = dernierePosition;
         this.terminee = terminee;
-        this.dateMaj = LocalDateTime.now();
+        this.dateMaj = OffsetDateTime.now();
+        this.tempsVisionne = 0;
     }
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
 
     public Long getUtilisateurId() { return utilisateurId; }
     public void setUtilisateurId(Long utilisateurId) { this.utilisateurId = utilisateurId; }
@@ -63,6 +65,45 @@ public class Progression {
     public Boolean getTerminee() { return terminee; }
     public void setTerminee(Boolean terminee) { this.terminee = terminee; }
 
-    public LocalDateTime getDateMaj() { return dateMaj; }
-    public void setDateMaj(LocalDateTime dateMaj) { this.dateMaj = dateMaj; }
+    public OffsetDateTime getDateMaj() { return dateMaj; }
+    public void setDateMaj(OffsetDateTime dateMaj) { this.dateMaj = dateMaj; }
+
+    public Integer getTempsVisionne() { return tempsVisionne; }
+    public void setTempsVisionne(Integer tempsVisionne) { this.tempsVisionne = tempsVisionne; }
+
+    public String getQualiteChoisie() { return qualiteChoisie; }
+    public void setQualiteChoisie(String qualiteChoisie) { this.qualiteChoisie = qualiteChoisie; }
+
+    public String getAppareil() { return appareil; }
+    public void setAppareil(String appareil) { this.appareil = appareil; }
+
+    public static class ProgressionId implements Serializable {
+        private Long utilisateurId;
+        private Long leconId;
+
+        public ProgressionId() {}
+
+        public ProgressionId(Long utilisateurId, Long leconId) {
+            this.utilisateurId = utilisateurId;
+            this.leconId = leconId;
+        }
+
+        public Long getUtilisateurId() { return utilisateurId; }
+        public void setUtilisateurId(Long utilisateurId) { this.utilisateurId = utilisateurId; }
+
+        public Long getLeconId() { return leconId; }
+        public void setLeconId(Long leconId) { this.leconId = leconId; }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (!(o instanceof ProgressionId that)) return false;
+            return Objects.equals(utilisateurId, that.utilisateurId) && Objects.equals(leconId, that.leconId);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(utilisateurId, leconId);
+        }
+    }
 }
