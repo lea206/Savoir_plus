@@ -34,13 +34,14 @@ public class PilotageService {
         if (signalementDepot.existsByCommentaireIdAndUtilisateurId(commentaireId, utilisateurId)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Vous avez déjà signalé ce commentaire.");
         }
-        String motif = motifBrut == null ? "" : motifBrut.trim();
-        if (motif.isEmpty()) {
-            motif = "Contenu inapproprié";
-        }
-        if (motif.length() > 255) {
-            motif = motif.substring(0, 255);
-        }
+        String motif = motifBrut == null ? "" : motifBrut.trim().toUpperCase();
+        motif = switch (motif) {
+            case Signalement.MOTIF_SPAM,
+                 Signalement.MOTIF_PROPOS_DEPLACES,
+                 Signalement.MOTIF_LIEN_EXTERNE,
+                 Signalement.MOTIF_ERREUR_SIGNALEE -> motif;
+            default -> Signalement.MOTIF_PROPOS_DEPLACES;
+        };
         return signalementDepot.save(new Signalement(motif, commentaireId, utilisateurId));
     }
 }
