@@ -30,7 +30,7 @@ public class Cycle {
 	@JoinColumn(name = "systeme_educatif_id", nullable = false)
 	private SystemeEducatif systemeEducatif;
 
-	protected Cycle() {}
+	public Cycle() {}
 
 	public Long getId() { return id; }
 	public String getNom() { return nom; }

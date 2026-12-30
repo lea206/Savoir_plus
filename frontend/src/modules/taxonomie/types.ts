@@ -13,3 +13,20 @@ export type Systeme = {
 
 /** Ce que le formulaire envoie : un système sans son id. */
 export type DemandeSysteme = Omit<Systeme, 'id'>;
+
+export type Cycle = {
+  id: number;
+  nom: string;
+  ordre: number;
+  systemeId: number;
+  systemeNom: string;
+  actif: boolean;
+};
+
+/** ordre et systemeId valent null tant que le champ n'est pas rempli. */
+export type DemandeCycle = {
+  nom: string;
+  ordre: number | null;
+  systemeId: number | null;
+  actif: boolean;
+};
