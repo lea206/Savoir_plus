@@ -30,3 +30,21 @@ export type DemandeCycle = {
   systemeId: number | null;
   actif: boolean;
 };
+
+export type Classe = {
+  id: number;
+  nom: string;
+  serie: string | null;
+  ordre: number;
+  cycleId: number;
+  cycleNom: string;
+  systemeId: number;
+  systemeNom: string;
+};
+
+export type DemandeClasse = {
+  nom: string;
+  serie: string | null;
+  ordre: number | null;
+  cycleId: number | null;
+};

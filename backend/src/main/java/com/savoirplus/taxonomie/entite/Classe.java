@@ -30,7 +30,7 @@ public class Classe {
 	@JoinColumn(name = "cycle_id", nullable = false)
 	private Cycle cycle;
 
-	protected Classe() {}
+	public Classe() {}
 
 	public Long getId() { return id; }
 	public String getNom() { return nom; }

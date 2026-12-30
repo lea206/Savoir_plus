@@ -1,6 +1,6 @@
 // Module taxonomie : appels à l'API.
 import { api } from '@/src/socle/api/client';
-import type { Cycle, DemandeCycle, DemandeSysteme, Systeme } from './types';
+import type { Classe, DemandeClasse, Cycle, DemandeCycle, DemandeSysteme, Systeme } from './types';
 
 const SYSTEMES = '/admin/taxonomie/systemes';
 
@@ -16,3 +16,10 @@ export const listerCycles = (systemeId?: number | null) => api.get<Cycle[]>(CYCL
 export const creerCycle = (demande: DemandeCycle) => api.post<Cycle>(CYCLES, demande);
 export const modifierCycle = (id: number, demande: DemandeCycle) => api.put<Cycle>(`${CYCLES}/${id}`, demande);
 export const supprimerCycle = (id: number) => api.delete(`${CYCLES}/${id}`);
+
+const CLASSES = '/admin/taxonomie/classes';
+
+export const listerClasses = () => api.get<Classe[]>(CLASSES);
+export const creerClasse = (demande: DemandeClasse) => api.post<Classe>(CLASSES, demande);
+export const modifierClasse = (id: number, demande: DemandeClasse) => api.put<Classe>(`${CLASSES}/${id}`, demande);
+export const supprimerClasse = (id: number) => api.delete(`${CLASSES}/${id}`);
