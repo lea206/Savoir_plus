@@ -1,6 +1,6 @@
 // Module taxonomie : appels à l'API.
 import { api } from '@/src/socle/api/client';
-import type { DemandeMatiere, Matiere, Classe, DemandeClasse, Cycle, DemandeCycle, DemandeSysteme, Systeme } from './types';
+import type { Chapitre, DemandeChapitre, DemandeMatiere, Matiere, Classe, DemandeClasse, Cycle, DemandeCycle, DemandeSysteme, Systeme } from './types';
 
 const SYSTEMES = '/admin/taxonomie/systemes';
 
@@ -30,3 +30,11 @@ export const listerMatieres = () => api.get<Matiere[]>(MATIERES);
 export const creerMatiere = (demande: DemandeMatiere) => api.post<Matiere>(MATIERES, demande);
 export const modifierMatiere = (id: number, demande: DemandeMatiere) => api.put<Matiere>(`${MATIERES}/${id}`, demande);
 export const supprimerMatiere = (id: number) => api.delete(`${MATIERES}/${id}`);
+
+const CHAPITRES = '/admin/taxonomie/chapitres';
+
+export const listerChapitres = () => api.get<Chapitre[]>(CHAPITRES);
+export const creerChapitre = (demande: DemandeChapitre) => api.post<Chapitre>(CHAPITRES, demande);
+export const modifierChapitre = (id: number, demande: DemandeChapitre) =>
+  api.put<Chapitre>(`${CHAPITRES}/${id}`, demande);
+export const supprimerChapitre = (id: number) => api.delete(`${CHAPITRES}/${id}`);

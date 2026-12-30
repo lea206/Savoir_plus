@@ -58,3 +58,22 @@ export type Matiere = {
 };
 
 export type DemandeMatiere = Omit<Matiere, 'id'>;
+
+export type Statut = 'BROUILLON' | 'PUBLIE';
+
+export type Chapitre = {
+  id: number;
+  titre: string;
+  ordre: number;
+  statut: Statut;
+  classeId: number;
+  matiereId: number;
+};
+
+export type DemandeChapitre = {
+  titre: string;
+  ordre: number | null;
+  statut: Statut;
+  classeId: number | null;
+  matiereId: number | null;
+};
