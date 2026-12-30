@@ -1,7 +1,19 @@
 // Module auth : appels à l'API. Utiliser le client commun de src/socle/api/client.ts.
-// Routes prévues :
-//   POST /api/auth/inscription
-//   POST /api/auth/connexion
-//   POST /api/auth/mot-de-passe-oublie (facultatif)
-//   POST /api/auth/reinitialisation (facultatif)
-export {};
+import { api } from '@/src/socle/api/client';
+import type {   ConnexionDemande, 
+                InscriptionDemande, 
+                MotDePasseOublieDemande,
+                ReinitialisationDemande, 
+                ReponseSession } from './types';
+
+export const seConnecter = (demande: ConnexionDemande) =>
+  api.post<ReponseSession>('/auth/connexion', demande);
+
+export const sInscrire = (demande: InscriptionDemande) =>
+  api.post<ReponseSession>('/auth/inscription', demande);
+
+export const motDePasseOublie = (demande: MotDePasseOublieDemande) =>
+  api.post<void>('/auth/mot-de-passe-oublie', demande);
+
+export const reinitialiserMotDePasse = (demande: ReinitialisationDemande) =>
+  api.post<void>('/auth/reinitialisation', demande);

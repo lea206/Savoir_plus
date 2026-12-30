@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.savoirplus.auth.dto.ConnexionDemande;
 import com.savoirplus.auth.dto.InscriptionDemande;
 import com.savoirplus.auth.dto.ReponseSession;
+import com.savoirplus.auth.dto.MotDePasseOublieDemande;
+import com.savoirplus.auth.dto.ReinitialisationDemande;
 import com.savoirplus.auth.service.AuthService;
 
 import jakarta.validation.Valid;
@@ -36,5 +38,17 @@ public class AuthControleur {
     @ResponseStatus(HttpStatus.CREATED)
     public ReponseSession inscription(@Valid @RequestBody InscriptionDemande demande) {
         return service.inscription(demande);
+    }
+    
+    @PostMapping("/mot-de-passe-oublie")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void motDePasseOublie(@Valid @RequestBody MotDePasseOublieDemande demande) {
+        service.motDePasseOublie(demande);
+    }
+
+    @PostMapping("/reinitialisation")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void reinitialiser(@Valid @RequestBody ReinitialisationDemande demande) {
+        service.reinitialiser(demande);
     }
 }

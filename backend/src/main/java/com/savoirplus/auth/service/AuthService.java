@@ -18,6 +18,17 @@ import com.savoirplus.auth.entite.Utilisateur;
 import com.savoirplus.socle.erreur.ErreurMetier;
 import com.savoirplus.socle.securite.ServiceJeton;
 
+import java.security.SecureRandom;
+import java.time.temporal.ChronoUnit;
+import java.util.Base64;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import com.savoirplus.auth.depot.JetonReinitialisationDepot;
+import com.savoirplus.auth.dto.MotDePasseOublieDemande;
+import com.savoirplus.auth.dto.ReinitialisationDemande;
+import com.savoirplus.auth.entite.JetonReinitialisation;
+
 /**
  * Module auth : connexion et inscription.
  */
@@ -27,11 +38,25 @@ public class AuthService {
 	private final UtilisateurDepot utilisateurs;
 	private final PasswordEncoder encodeur;
 	private final ServiceJeton jetons;
+        private static final Logger journal = LoggerFactory.getLogger(AuthService.class);
+        private static final SecureRandom HASARD = new SecureRandom();
+        private final JetonReinitialisationDepot jetonsReinitialisation;
+        private final String adresseFrontend;
+        
 
-	public AuthService(UtilisateurDepot utilisateurs, PasswordEncoder encodeur, ServiceJeton jetons) {
-		this.utilisateurs = utilisateurs;
-		this.encodeur = encodeur;
-		this.jetons = jetons;
+	public AuthService(
+                UtilisateurDepot utilisateurs,
+                PasswordEncoder encodeur, 
+                ServiceJeton jetons,
+                JetonReinitialisationDepot jetonsReinitialisation,
+                @Value("${savoirplus.cors.origines}") String adresseFrontend
+        ) {
+	    this.utilisateurs = utilisateurs;
+            this.encodeur = encodeur;
+            this.jetons = jetons;
+            this.jetonsReinitialisation = jetonsReinitialisation;
+            this.adresseFrontend = adresseFrontend;
+
 	}
 
 	@Transactional
@@ -66,6 +91,42 @@ public class AuthService {
 		utilisateurs.save(utilisateur);
 		return session(utilisateur);
 	}
+        @Transactional
+        public void motDePasseOublie(MotDePasseOublieDemande demande) {
+            utilisateurs.findByCourriel(normaliser(demande.courriel()))
+                    .filter(Utilisateur::isActif)
+                    .ifPresent(utilisateur -> {
+                JetonReinitialisation jeton = new JetonReinitialisation();
+                jeton.setValeur(genererValeur());
+                jeton.setDateExpiration(Instant.now().plus(30, ChronoUnit.MINUTES));
+                jeton.setUtilisateurId(utilisateur.getId());
+                jetonsReinitialisation.save(jeton);
+
+                // Pas de serveur de courriel dans le projet : le lien s'affiche dans la console.
+                journal.info("Lien de réinitialisation pour {} : {}/reinitialisation?jeton={}",
+                        utilisateur.getCourriel(), adresseFrontend, jeton.getValeur());
+            });
+        }
+
+        @Transactional
+        public void reinitialiser(ReinitialisationDemande demande) {
+            JetonReinitialisation jeton = jetonsReinitialisation.findByValeur(demande.jeton())
+                .filter(trouve -> !trouve.isUtilise())
+                .filter(trouve -> trouve.getDateExpiration().isAfter(Instant.now()))
+                .orElseThrow(() -> ErreurMetier.invalide("Lien invalide ou expiré."));
+
+            Utilisateur utilisateur = utilisateurs.findById(jeton.getUtilisateurId())
+                    .orElseThrow(() -> ErreurMetier.invalide("Lien invalide ou expiré."));
+
+            utilisateur.setMotDePasseHache(encodeur.encode(demande.motDePasse()));
+            jeton.setUtilise(true);
+        }
+
+        private static String genererValeur() {
+            byte[] octets = new byte[32];
+            HASARD.nextBytes(octets);
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(octets);
+        }
 
 	private ReponseSession session(Utilisateur utilisateur) {
 		ClasseResume classe = utilisateur.getClasseId() == null
