@@ -10,4 +10,5 @@ import com.savoirplus.taxonomie.entite.ClasseMatiereId;
 public interface ClasseMatiereDepot extends JpaRepository<ClasseMatiere, ClasseMatiereId> {
 	List<ClasseMatiere> findById_ClasseId(Long classeId);
 	List<ClasseMatiere> findById_MatiereId(Long matiereId);
+	boolean existsById_ClasseId(Long classeId);
 }
