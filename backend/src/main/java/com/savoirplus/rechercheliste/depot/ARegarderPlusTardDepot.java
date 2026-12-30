@@ -7,7 +7,8 @@ package com.savoirplus.rechercheliste.depot;
 
 
 // package com.savoirplus.rechercheliste.depot;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import com.savoirplus.rechercheliste.entite.ARegarderPlusTard;
 import com.savoirplus.rechercheliste.entite.ARegarderPlusTardId;
 import java.util.List;
@@ -35,7 +36,7 @@ public interface ARegarderPlusTardDepot
             JOIN lecon l    ON l.id = p.lecon_id
             JOIN chapitre c ON c.id = l.chapitre_id
             WHERE p.utilisateur_id = :utilisateurId
-              AND l.statut IN ('PUBLIEE', 'MASQUEE')
+              AND l.statut IN ('PUBLIEE')
               AND c.statut = 'PUBLIE'
             ORDER BY p.date_ajout DESC
             """, nativeQuery = true)
@@ -47,16 +48,49 @@ public interface ARegarderPlusTardDepot
             FROM lecon l
             JOIN chapitre c ON c.id = l.chapitre_id
             WHERE l.id = :leconId
-              AND l.statut IN ('PUBLIEE', 'MASQUEE')
+              AND l.statut IN ('PUBLIEE')
               AND c.statut = 'PUBLIE'
             """, nativeQuery = true)
     boolean leconAffichable(@Param("leconId") Long leconId);
-//     /** Provisoire : retrouve l'id d'un compte actif à partir de son courriel. */
-//     @Query(value = """
-//             SELECT u.id
-//             FROM utilisateur u
-//             WHERE u.courriel = :courriel
-//               AND u.actif = TRUE
-//             """, nativeQuery = true)
-//     Optional<Long> trouverIdUtilisateurParCourriel(@Param("courriel") String courriel);
+//        /** Recherche de leçons (écran 15). Les paramètres vides sont ignorés. */
+    @Query(value = """
+            SELECT l.id               AS "leconId",
+                   l.titre            AS "titre",
+                   l.miniature        AS "miniature",
+                   l.statut           AS "statut",
+                   l.reservee_abonnes AS "reserveeAbonnes",
+                   l.duree            AS "duree",
+                   c.id               AS "chapitreId",
+                   c.titre            AS "chapitreTitre",
+                   m.id               AS "matiereId",
+                   m.nom              AS "matiereNom"
+            FROM lecon l
+            JOIN chapitre c ON c.id = l.chapitre_id
+            JOIN matiere  m ON m.id = c.matiere_id
+            WHERE l.statut IN ('PUBLIEE', 'MASQUEE')
+              AND c.statut = 'PUBLIE'
+              AND (CAST(:motif AS TEXT) IS NULL
+                   OR l.titre ILIKE CAST(:motif AS TEXT)
+                   OR l.description ILIKE CAST(:motif AS TEXT))
+              AND (CAST(:matiereId AS BIGINT) IS NULL OR c.matiere_id = CAST(:matiereId AS BIGINT))
+              AND (CAST(:chapitreId AS BIGINT) IS NULL OR l.chapitre_id = CAST(:chapitreId AS BIGINT))
+            ORDER BY l.date_publication DESC NULLS LAST, l.id DESC
+            """,
+            countQuery = """
+            SELECT COUNT(*)
+            FROM lecon l
+            JOIN chapitre c ON c.id = l.chapitre_id
+            WHERE l.statut IN ('PUBLIEE', 'MASQUEE')
+              AND c.statut = 'PUBLIE'
+              AND (CAST(:motif AS TEXT) IS NULL
+                   OR l.titre ILIKE CAST(:motif AS TEXT)
+                   OR l.description ILIKE CAST(:motif AS TEXT))
+              AND (CAST(:matiereId AS BIGINT) IS NULL OR c.matiere_id = CAST(:matiereId AS BIGINT))
+              AND (CAST(:chapitreId AS BIGINT) IS NULL OR l.chapitre_id = CAST(:chapitreId AS BIGINT))
+            """,
+            nativeQuery = true)
+    Page<RechercheLigne> rechercher(@Param("motif") String motif,
+                                    @Param("matiereId") Long matiereId,
+                                    @Param("chapitreId") Long chapitreId,
+                                    Pageable pageable);
 }

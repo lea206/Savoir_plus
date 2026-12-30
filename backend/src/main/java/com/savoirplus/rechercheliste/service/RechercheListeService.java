@@ -13,6 +13,11 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import com.savoirplus.rechercheliste.depot.RechercheLigne;
+import com.savoirplus.rechercheliste.dto.ReponseRechercheDto;
+import com.savoirplus.rechercheliste.dto.ResultatRechercheDto;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 
 @Service
 public class RechercheListeService {
@@ -54,10 +59,28 @@ public class RechercheListeService {
         depot.deleteById(new ARegarderPlusTardId(utilisateurId, leconId));
     }
 
-        /** Id de l'élève à partir de son courriel (identité fournie par le jeton). */
-    // public Long idUtilisateur(String courriel) {
-    //     return depot.trouverIdUtilisateurParCourriel(courriel)
-    //             .orElseThrow(() -> new ResponseStatusException(
-    //                     HttpStatus.UNAUTHORIZED, "Utilisateur inconnu ou désactivé"));
-    // }
+           /** Recherche par mots-clés avec filtres facultatifs, par pages. */
+    public ReponseRechercheDto rechercher(String q, Long matiereId, Long chapitreId,
+                                          int page, int taille) {
+        // 1. on nettoie les valeurs reçues du navigateur
+        String motif = (q == null || q.isBlank()) ? null : "%" + q.trim() + "%";
+        int pageSure = Math.max(page, 0);
+        int tailleSure = Math.min(Math.max(taille, 1), 50);
+
+        // 2. on interroge la base
+        Page<RechercheLigne> resultat =
+                depot.rechercher(motif, matiereId, chapitreId, PageRequest.of(pageSure, tailleSure));
+
+        // 3. on transforme chaque ligne en fiche pour l'écran
+        List<ResultatRechercheDto> liste = resultat.getContent().stream()
+                .map(l -> new ResultatRechercheDto(
+                        l.getLeconId(), l.getTitre(), l.getMiniature(), l.getStatut(),
+                        Boolean.TRUE.equals(l.getReserveeAbonnes()), l.getDuree(),
+                        l.getChapitreId(), l.getChapitreTitre(),
+                        l.getMatiereId(), l.getMatiereNom()))
+                .toList();
+
+        return new ReponseRechercheDto(liste, pageSure, tailleSure,
+                resultat.getTotalElements(), resultat.getTotalPages());
+    }
 }
