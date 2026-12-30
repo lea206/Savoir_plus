@@ -77,10 +77,10 @@ public class AccueilService {
 	private record Eleve(long id, int objectif, Classe classe) {
 	}
 
-	/** Tableau de bord de l'élève, retrouvé par son courriel. */
+	/** Tableau de bord de l'élève, retrouvé par l'id de son compte. */
 	@Transactional(readOnly = true)
-	public TableauDeBord tableauDeBord(String courriel) {
-		Eleve eleve = lireEleve(courriel);
+	public TableauDeBord tableauDeBord(long utilisateurId) {
+		Eleve eleve = lireEleve(utilisateurId);
 		return new TableauDeBord(
 				eleve.classe(),
 				indicateurs(eleve),
@@ -89,7 +89,7 @@ public class AccueilService {
 				leconsEnCours(eleve));
 	}
 
-	private Eleve lireEleve(String courriel) {
+	private Eleve lireEleve(long utilisateurId) {
 		return jdbc.sql("""
 				SELECT u.id, u.objectif_hebdomadaire, c.id AS classe_id, s.nom AS systeme,
 				       CONCAT_WS(' ', c.nom, REPLACE(c.serie, 'Série ', '')) AS classe
@@ -97,9 +97,9 @@ public class AccueilService {
 				JOIN classe c ON c.id = u.classe_id
 				JOIN cycle cy ON cy.id = c.cycle_id
 				JOIN systeme_educatif s ON s.id = cy.systeme_educatif_id
-				WHERE LOWER(u.courriel) = LOWER(:courriel) AND u.role = 'ELEVE' AND u.actif
+				WHERE u.id = :utilisateur AND u.role = 'ELEVE' AND u.actif
 				""")
-				.param("courriel", courriel)
+				.param("utilisateur", utilisateurId)
 				.query((ligne, numero) -> new Eleve(
 						ligne.getLong("id"),
 						ligne.getInt("objectif_hebdomadaire"),

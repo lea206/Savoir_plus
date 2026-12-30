@@ -1,16 +1,14 @@
-<<<<<<< HEAD
-
-=======
->>>>>>> origin/develop
 INSERT INTO formule (id, nom, prix, duree_mois, avantages, active) VALUES
     (1, 'Mensuel',     1500,  1, ARRAY['Accès illimité aux leçons réservées', 'Téléchargement des fiches PDF'], TRUE),
     (2, 'Trimestriel', 4000,  3, ARRAY['Accès illimité aux leçons réservées', 'Téléchargement des fiches PDF', 'Économie de 500 FCFA'], TRUE),
     (3, 'Annuel',     12000, 12, ARRAY['Accès illimité toute l''année', 'Téléchargement des fiches PDF', 'Économie de 6 000 FCFA'], TRUE)
 ON CONFLICT (id) DO NOTHING;
 
+-- L'administrateur et eleve.gratuit restent sans abonnement, comme l'indique le README.
 WITH users AS (
     SELECT id, row_number() OVER (ORDER BY id) AS rn, count(*) OVER () AS cnt
     FROM utilisateur
+    WHERE role = 'ELEVE' AND courriel <> 'eleve.gratuit@savoirplus.cm'
 ),
 plan(id, statut, formule_id, jours_offset, auto_renouv) AS (VALUES
     ( 1, 'ACTIF',      2, -30, FALSE),
