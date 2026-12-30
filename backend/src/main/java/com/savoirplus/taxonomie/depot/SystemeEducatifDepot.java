@@ -1,8 +1,8 @@
 package com.savoirplus.taxonomie.depot;
 
-/**
- * Accès à la table systeme_educatif.
- * À faire : étendre JpaRepository.
- */
-public interface SystemeEducatifDepot {
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.savoirplus.taxonomie.entite.SystemeEducatif;
+
+public interface SystemeEducatifDepot extends JpaRepository<SystemeEducatif, Long> {
 }

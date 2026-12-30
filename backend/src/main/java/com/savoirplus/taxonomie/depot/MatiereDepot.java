@@ -1,8 +1,8 @@
 package com.savoirplus.taxonomie.depot;
 
-/**
- * Accès à la table matiere.
- * À faire : étendre JpaRepository.
- */
-public interface MatiereDepot {
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.savoirplus.taxonomie.entite.Matiere;
+
+public interface MatiereDepot extends JpaRepository<Matiere, Long> {
 }

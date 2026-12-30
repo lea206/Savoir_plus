@@ -3,8 +3,10 @@
 import { Menu, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
+import { useLangue } from '../langue/langue';
+import BoutonLangue from './BoutonLangue';
 import BoutonTheme from './BoutonTheme';
-import { estActif, type GroupeLiens, type Lien } from './liens';
+import { estActif, titreDans, type GroupeLiens, type Lien } from './liens';
 import Logo from './Logo';
 import MenuUtilisateur from './MenuUtilisateur';
 
@@ -14,14 +16,17 @@ type Props = {
   groupes: GroupeLiens[];
   liensCompte: Lien[];
   sombre?: boolean;
+  /** Affiche le bouton FR / EN. */
+  choixLangue?: boolean;
   /** Contenu à gauche de la barre du haut : recherche ou fil d'Ariane. */
   enTete: ReactNode;
   /** Liens de la barre du bas sur téléphone. */
   liensBas?: Lien[];
 };
 
-export default function CadreApplication({ accueil, nomMenu, groupes, liensCompte, sombre, enTete, liensBas }: Props) {
+export default function CadreApplication({ accueil, nomMenu, groupes, liensCompte, sombre, choixLangue, enTete, liensBas }: Props) {
   const { pathname } = useLocation();
+  const langue = useLangue();
   const [menuOuvert, setMenuOuvert] = useState(false);
 
   // Changer de page ferme le tiroir et remonte en haut.
@@ -53,8 +58,8 @@ export default function CadreApplication({ accueil, nomMenu, groupes, liensCompt
             </button>
           </div>
           {groupes.map((groupe) => (
-            <nav className="nav-group" key={groupe.titre} aria-label={groupe.titre}>
-              <div className="nav-title">{groupe.titre}</div>
+            <nav className="nav-group" key={groupe.titre} aria-label={titreDans(langue, groupe)}>
+              <div className="nav-title">{titreDans(langue, groupe)}</div>
               {groupe.liens.map((lien) => {
                 const actif = estActif(lien, pathname);
                 return (
@@ -64,7 +69,7 @@ export default function CadreApplication({ accueil, nomMenu, groupes, liensCompt
                     to={lien.vers}
                     aria-current={actif ? 'page' : undefined}
                   >
-                    <lien.icone size={20} aria-hidden="true" /> {lien.titre}
+                    <lien.icone size={20} aria-hidden="true" /> {titreDans(langue, lien)}
                   </Link>
                 );
               })}
@@ -89,6 +94,7 @@ export default function CadreApplication({ accueil, nomMenu, groupes, liensCompt
             </Link>
             {enTete}
             <div className="right">
+              {choixLangue && <BoutonLangue />}
               <BoutonTheme />
               <MenuUtilisateur liens={liensCompte} />
             </div>
@@ -110,7 +116,7 @@ export default function CadreApplication({ accueil, nomMenu, groupes, liensCompt
                 to={lien.vers}
                 aria-current={actif ? 'page' : undefined}
               >
-                <lien.icone size={22} aria-hidden="true" /> {lien.titre}
+                <lien.icone size={22} aria-hidden="true" /> {titreDans(langue, lien)}
               </Link>
             );
           })}

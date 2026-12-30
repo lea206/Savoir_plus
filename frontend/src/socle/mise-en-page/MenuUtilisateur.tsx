@@ -3,10 +3,12 @@ import { ChevronDown, LogOut } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fermerSession, useSession } from '../session/session';
-import type { Lien } from './liens';
+import { useLangue } from '../langue/langue';
+import { titreDans, type Lien } from './liens';
 
 export default function MenuUtilisateur({ liens }: { liens: Lien[] }) {
   const session = useSession();
+  const langue = useLangue();
   const [ouvert, setOuvert] = useState(false);
   const zone = useRef<HTMLDivElement>(null);
 
@@ -55,14 +57,14 @@ export default function MenuUtilisateur({ liens }: { liens: Lien[] }) {
           <div className="xsmall muted">{courriel}</div>
         </div>
         <div className="sep" />
-        {liens.map(({ titre, vers, icone: Icone }) => (
-          <Link key={vers} to={vers} onClick={() => setOuvert(false)}>
-            <Icone size={18} aria-hidden="true" /> {titre}
+        {liens.map((lien) => (
+          <Link key={lien.vers} to={lien.vers} onClick={() => setOuvert(false)}>
+            <lien.icone size={18} aria-hidden="true" /> {titreDans(langue, lien)}
           </Link>
         ))}
         <div className="sep" />
         <button className="danger" type="button" onClick={fermerSession}>
-          <LogOut size={18} aria-hidden="true" /> Se déconnecter
+          <LogOut size={18} aria-hidden="true" /> {langue === 'en' && !admin ? 'Log out' : 'Se déconnecter'}
         </button>
       </div>
     </div>
