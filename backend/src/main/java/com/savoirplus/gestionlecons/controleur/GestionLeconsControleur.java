@@ -34,7 +34,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 /**
  * Administration des leçons (écrans 31, 32 et 33).
- * L'administrateur qui agit est celui de la connexion : la sécurité fournit son courriel
+ * L'administrateur qui agit est celui de la connexion : la sécurité fournit son id
  * comme nom d'authentification (Principal.getName()), comme pour le module accueil.
  */
 @RestController
@@ -163,8 +163,8 @@ public class GestionLeconsControleur {
 				.body(fichier.resource());
 	}
 
-	/** Numéro de l'administrateur connecté, d'après son courriel. */
+	/** Numéro de l'administrateur connecté, d'après l'id porté par le jeton. */
 	private Long identifier(Principal admin) {
-		return admin == null ? null : gestionLeconsService.identifierAdmin(admin.getName());
+		return admin == null ? null : gestionLeconsService.identifierAdmin(Long.parseLong(admin.getName()));
 	}
 }

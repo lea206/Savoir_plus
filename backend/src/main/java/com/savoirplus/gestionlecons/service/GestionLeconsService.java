@@ -200,16 +200,16 @@ public class GestionLeconsService {
 		return new ReferentielsLeconsDto(systemes, cycles, classes, matieres, classeMatieres, chapitres, enseignants);
 	}
 
-	/** Numéro de l'administrateur qui porte ce courriel, ou null s'il n'existe pas. */
+	/** Confirme que cet id est celui d'un administrateur ; renvoie null sinon. */
 	@Transactional(readOnly = true)
-	public Long identifierAdmin(String courriel) {
-		if (jdbcTemplate == null || courriel == null) {
+	public Long identifierAdmin(Long utilisateurId) {
+		if (jdbcTemplate == null || utilisateurId == null) {
 			return null;
 		}
 		List<Long> ids = jdbcTemplate.query(
-				"SELECT id FROM utilisateur WHERE courriel = ? AND role = 'ADMIN'",
+				"SELECT id FROM utilisateur WHERE id = ? AND role = 'ADMIN'",
 				(rs, rowNum) -> rs.getLong("id"),
-				courriel
+				utilisateurId
 		);
 		return ids.isEmpty() ? null : ids.get(0);
 	}
