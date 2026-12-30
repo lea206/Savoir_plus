@@ -16,7 +16,7 @@ export type Profil = {
   langue: Langue;
   theme: Theme;
   classeId?: number | null;
-  dateNaissance?: string | null;
+  dateDeNaissance?: string | null;
   ville?: string | null;
   etablissement?: string | null;
   economieDonnees: boolean;
