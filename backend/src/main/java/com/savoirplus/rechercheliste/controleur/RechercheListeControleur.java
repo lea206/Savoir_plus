@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.savoirplus.rechercheliste.service.RechercheListeService;
 import com.savoirplus.rechercheliste.dto.ReponseRechercheDto;
 import org.springframework.web.bind.annotation.RequestParam;
+import com.savoirplus.rechercheliste.dto.FiltreChapitreDto;
 
 
 /**
@@ -67,5 +68,10 @@ public class RechercheListeControleur {                               // la clas
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "12") int taille) {
         return service.rechercher(q, matiere, chapitre, page, taille);
+    }
+
+    @GetMapping("/recherche/filtres")
+    public List<FiltreChapitreDto> filtres() {
+        return service.filtres();
     }
 }

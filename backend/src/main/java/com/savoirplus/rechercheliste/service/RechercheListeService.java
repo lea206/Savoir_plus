@@ -1,5 +1,6 @@
 package com.savoirplus.rechercheliste.service;
 
+import com.savoirplus.rechercheliste.dto.FiltreChapitreDto;
 import com.savoirplus.rechercheliste.depot.ARegarderPlusTardDepot;
 import com.savoirplus.rechercheliste.dto.PlusTardDto;
 import com.savoirplus.rechercheliste.entite.ARegarderPlusTard;
@@ -12,6 +13,7 @@ import com.savoirplus.rechercheliste.dto.ResultatRechercheDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import com.savoirplus.socle.erreur.ErreurMetier;
+import com.savoirplus.rechercheliste.dto.FiltreChapitreDto;
 
 /**
  * Module recherche-liste : règles de gestion.
@@ -56,6 +58,15 @@ public class RechercheListeService {
     /** Retire une leçon de la liste (sans erreur si elle n'y était pas). */
     public void retirer(Long utilisateurId, Long leconId) {
         depot.deleteById(new ARegarderPlusTardId(utilisateurId, leconId));
+    }
+
+        /** Les chapitres publiés, pour les filtres de la recherche. */
+    public List<FiltreChapitreDto> filtres() {
+        return depot.listerChapitresPourFiltres().stream()
+                .map(l -> new FiltreChapitreDto(
+                        l.getChapitreId(), l.getChapitreTitre(), l.getClasseNom(),
+                        l.getMatiereId(), l.getMatiereNom()))
+                .toList();
     }
 
            /** Recherche par mots-clés avec filtres facultatifs, par pages. */

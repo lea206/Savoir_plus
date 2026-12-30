@@ -93,4 +93,19 @@ public interface ARegarderPlusTardDepot
                                     @Param("matiereId") Long matiereId,
                                     @Param("chapitreId") Long chapitreId,
                                     Pageable pageable);
+
+        /** Chapitres publiés, pour les menus de la recherche. */
+    @Query(value = """
+            SELECT c.id    AS "chapitreId",
+                   c.titre AS "chapitreTitre",
+                   CONCAT_WS(' ', cl.nom, cl.serie) AS "classeNom",
+                   m.id    AS "matiereId",
+                   m.nom   AS "matiereNom"
+            FROM chapitre c
+            JOIN classe  cl ON cl.id = c.classe_id
+            JOIN matiere m  ON m.id  = c.matiere_id
+            WHERE c.statut = 'PUBLIE'
+            ORDER BY m.nom, cl.ordre, c.ordre
+            """, nativeQuery = true)
+    List<FiltreChapitreLigne> listerChapitresPourFiltres();
 }
