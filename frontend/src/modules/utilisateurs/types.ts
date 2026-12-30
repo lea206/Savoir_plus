@@ -1,6 +1,9 @@
+// Module utilisateurs : types TypeScript des données échangées avec l'API.
+
 export type Role = 'ELEVE' | 'ADMIN';
 export type Langue = 'FRANCAIS' | 'ANGLAIS';
 export type Theme = 'CLAIR' | 'SOMBRE';
+export type QualiteVideo = 'Q360P' | 'Q480P' | 'Q720P';
 
 export type Profil = {
   id: number;
@@ -13,8 +16,6 @@ export type Profil = {
   photo?: string | null;
   dateInscription?: string;
   derniereConnexion?: string | null;
-  langue: Langue;
-  theme: Theme;
   classeId?: number | null;
   dateDeNaissance?: string | null;
   ville?: string | null;
@@ -23,12 +24,9 @@ export type Profil = {
   objectifHebdomadaire: number;
   fonction?: string | null;
   doubleAuthentification: boolean;
+  langue: Langue;
+  theme: Theme;
 };
-
-
-export type Langue = 'FRANCAIS' | 'ANGLAIS';
-export type Theme = 'CLAIR' | 'SOMBRE';
-export type QualiteVideo = 'Q360P' | 'Q480P' | 'Q720P';
 
 export type ParametresPlateforme = {
   id: number;
@@ -40,4 +38,23 @@ export type ParametresPlateforme = {
   bloquerLiensExternes: boolean;
   filtrerNumeros: boolean;
   validerAvantPublication: boolean;
+};
+
+export type UtilisateurListe = {
+  id: number;
+  nom: string;
+  prenom: string;
+  courriel: string;
+  role: Role;
+  actif: boolean;
+  classeId?: number | null;
+};
+
+// Réponse paginée Spring (Page<Utilisateur>)
+export type PageUtilisateurs = {
+  content: UtilisateurListe[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
 };
