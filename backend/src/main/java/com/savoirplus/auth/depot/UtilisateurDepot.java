@@ -12,4 +12,6 @@ public interface UtilisateurDepot extends JpaRepository<Utilisateur, Long> {
 	Optional<Utilisateur> findByCourriel(String courriel);
 
 	boolean existsByCourriel(String courriel);
+        
+        Optional<Utilisateur> findbyId(Long id);
 }
