@@ -1,2 +1,15 @@
 // Module taxonomie : types TypeScript des données échangées avec l'API.
-export {};
+
+export type Langue = 'FRANCAIS' | 'ANGLAIS';
+
+/** Réponse de l'API : même forme que SystemeDto.Reponse côté serveur. */
+export type Systeme = {
+  id: number;
+  code: string;
+  nom: string;
+  langue: Langue;
+  actif: boolean;
+};
+
+/** Ce que le formulaire envoie : un système sans son id. */
+export type DemandeSysteme = Omit<Systeme, 'id'>;
