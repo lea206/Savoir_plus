@@ -3,4 +3,22 @@
 //   GET /api/recherche
 //   GET, POST, DELETE /api/plus-tard
 //   GET /api/historique
-export {};
+// export {};
+
+import { api } from '@/src/socle/api/client';
+import type { PlusTardLecon } from './types';
+import type { Criteres, FiltreChapitre, ReponseRecherche } from './types';
+
+export const rechercherLecons = (c: Criteres) =>
+  api.get<ReponseRecherche>('/recherche', {
+    q: c.q,
+    matiere: c.matiere,
+    chapitre: c.chapitre,
+    page: c.page,
+    taille: 12,
+  });
+
+export const listerFiltres = () => api.get<FiltreChapitre[]>('/recherche/filtres');
+
+export const listerPlusTard = () => api.get<PlusTardLecon[]>('/plus-tard');
+export const retirerPlusTard = (leconId: number) => api.delete(`/plus-tard/${leconId}`);

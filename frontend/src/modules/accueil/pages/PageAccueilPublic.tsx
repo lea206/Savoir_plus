@@ -10,6 +10,7 @@ import Questions from '../composants/Questions';
 import { lireVitrine } from '../api';
 import { textes, traduireFormule } from '../textes';
 import type { Vitrine } from '../types';
+import EtatChargement from '@/src/socle/composants/EtatChargement';
 
 // Même ordre que textes.fonctionnalites.liste.
 const icones = [
@@ -32,6 +33,7 @@ function EnTeteSection({ etiquette, titre, children }: { etiquette: string; titr
 }
 
 export default function PageAccueilPublic() {
+  const [chargement, setChargement] = useState(true);
   const langue = useLangue();
   const t = textes[langue];
   const nombre = (n: number) => n.toLocaleString(region(langue));
@@ -39,13 +41,17 @@ export default function PageAccueilPublic() {
   const [vitrine, setVitrine] = useState<Vitrine | null>(null);
   const [erreur, setErreur] = useState(false);
   useEffect(() => {
-    lireVitrine().then(setVitrine, () => setErreur(true));
+  lireVitrine()
+    .then(setVitrine, () => setErreur(true))
+    .finally(() => setTimeout(() => setChargement(false), 3000));   // test : 3 secondes
   }, []);
 
   const chiffres = [
     ...[vitrine?.nombreLecons, vitrine?.nombreClasses, vitrine?.nombreSystemes].map((n) => (n === undefined ? '–' : nombre(n))),
     '360p',
   ];
+
+  if (chargement) return <EtatChargement ecranComplet />;
 
   return (
     <>
