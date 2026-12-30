@@ -1,0 +1,29 @@
+.pp { display: flex; flex-direction: column; gap: 20px; }
+.pp .pp-entete { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 24px; }
+.pp-avatar { width: 96px; height: 96px; border-radius: 50%; background: #0050d5; color: #fff; display: grid; place-items: center; font-size: 30px; font-weight: 700; }
+.pp-identite { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pp-identite h1 { margin: 0; font-size: 24px; }
+.pp-identite p { margin: 4px 0 8px; opacity: .7; }
+.pp-badge { display: inline-block; margin: 0 8px 4px 0; padding: 4px 12px; border-radius: 99px; border: 1px solid rgba(128,140,160,.3); font-size: 12px; }
+.pp-badge-or { background: #0b1a33; color: #facc15; }
+.pp-stats { display: grid; grid-template-columns: repeat(3, minmax(100px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.pp-stats li { display: flex; flex-direction: column; align-items: center; padding: 12px; border: 1px solid rgba(128,140,160,.3); border-radius: 12px; }
+.pp-stats strong { font-size: 22px; }
+.pp-stats span { font-size: 12px; opacity: .7; }
+.pp-onglets { display: flex; gap: 24px; overflow-x: auto; border-bottom: 1px solid rgba(128,140,160,.3); }
+.pp-onglets button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 4px; font: inherit; font-weight: 600; color: inherit; cursor: pointer; white-space: nowrap; }
+.pp-onglets button.actif { color: #0050d5; border-bottom-color: #0050d5; }
+.pp .pp-carte { padding: 0; }
+.pp .pp-champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 24px; }
+.pp-champ { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+.pp-champ .input { width: 100%; box-sizing: border-box; }
+.pp-actions { display: flex; justify-content: flex-end; gap: 16px; padding: 16px 24px; border-top: 1px solid rgba(128,140,160,.3); }
+.pp-actions button { width: auto; }
+.pp-annuler { background: none; border: 0; font: inherit; font-weight: 600; color: inherit; opacity: .75; cursor: pointer; }
+.pp-erreur { color: #c40000; }
+
+@media (max-width: 700px) {
+  .pp .pp-entete { gap: 16px; padding: 16px; }
+  .pp-stats { width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pp .pp-champs { grid-template-columns: 1fr; padding: 16px; }
+}
