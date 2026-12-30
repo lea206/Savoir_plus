@@ -48,3 +48,13 @@ export type DemandeClasse = {
   ordre: number | null;
   cycleId: number | null;
 };
+
+export type Matiere = {
+  id: number;
+  nom: string;
+  symbole: string;
+  couleur: string;
+  classeIds: number[];
+};
+
+export type DemandeMatiere = Omit<Matiere, 'id'>;
