@@ -53,4 +53,11 @@ public class RechercheListeService {
     public void retirer(Long utilisateurId, Long leconId) {
         depot.deleteById(new ARegarderPlusTardId(utilisateurId, leconId));
     }
+
+        /** Id de l'élève à partir de son courriel (identité fournie par le jeton). */
+    // public Long idUtilisateur(String courriel) {
+    //     return depot.trouverIdUtilisateurParCourriel(courriel)
+    //             .orElseThrow(() -> new ResponseStatusException(
+    //                     HttpStatus.UNAUTHORIZED, "Utilisateur inconnu ou désactivé"));
+    // }
 }

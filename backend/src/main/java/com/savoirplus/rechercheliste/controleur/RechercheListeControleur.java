@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import com.savoirplus.rechercheliste.service.RechercheListeService;   // l'import
 
+
 @RestController
 @RequestMapping("/api/plus-tard")
 
@@ -55,6 +56,6 @@ public class RechercheListeControleur {                               // la clas
      * en déduire l'id (colonne utilisateur.id). Pour l'instant : id provisoire.
      */
     private Long idConnecte(Principal principal) {
-        return 1L;
+        return Long.parseLong(principal.getName());
     }
 }

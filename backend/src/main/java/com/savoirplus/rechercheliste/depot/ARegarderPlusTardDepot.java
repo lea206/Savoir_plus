@@ -14,6 +14,7 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import java.util.Optional;
 
 public interface ARegarderPlusTardDepot
         extends JpaRepository<ARegarderPlusTard, ARegarderPlusTardId> {
@@ -50,4 +51,12 @@ public interface ARegarderPlusTardDepot
               AND c.statut = 'PUBLIE'
             """, nativeQuery = true)
     boolean leconAffichable(@Param("leconId") Long leconId);
+//     /** Provisoire : retrouve l'id d'un compte actif à partir de son courriel. */
+//     @Query(value = """
+//             SELECT u.id
+//             FROM utilisateur u
+//             WHERE u.courriel = :courriel
+//               AND u.actif = TRUE
+//             """, nativeQuery = true)
+//     Optional<Long> trouverIdUtilisateurParCourriel(@Param("courriel") String courriel);
 }
