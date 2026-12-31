@@ -22,10 +22,11 @@ let session: Session | null = lireSession();
 
 function lireSession(): Session | null {
   try {
-    const texte = localStorage.getItem(CLE);
+    const texte = localStorage.getItem(CLE) ?? sessionStorage.getItem(CLE);
     if (texte) return JSON.parse(texte) as Session;
   } catch {
     localStorage.removeItem(CLE);
+    sessionStorage.removeItem(CLE);
   }
   return sessionDeDemonstration();
 }
@@ -48,15 +49,17 @@ function sessionDeDemonstration(): Session | null {
   }
 }
 
-function modifier(nouvelle: Session | null) {
+// rester : la session survit à la fermeture du navigateur (localStorage), sinon non (sessionStorage).
+function modifier(nouvelle: Session | null, rester = sessionStorage.getItem(CLE) === null) {
   session = nouvelle;
-  if (nouvelle) localStorage.setItem(CLE, JSON.stringify(nouvelle));
-  else localStorage.removeItem(CLE);
+  localStorage.removeItem(CLE);
+  sessionStorage.removeItem(CLE);
+  if (nouvelle) (rester ? localStorage : sessionStorage).setItem(CLE, JSON.stringify(nouvelle));
   abonnes.forEach((prevenir) => prevenir());
 }
 
 export const obtenirSession = () => session;
-export const ouvrirSession = (nouvelle: Session) => modifier(nouvelle);
+export const ouvrirSession = (nouvelle: Session, rester = true) => modifier(nouvelle, rester);
 export const fermerSession = () => modifier(null);
 
 /** À appeler après une modification du profil (nom, classe...). */
