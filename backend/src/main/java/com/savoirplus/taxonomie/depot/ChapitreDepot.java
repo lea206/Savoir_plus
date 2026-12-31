@@ -8,4 +8,6 @@ import com.savoirplus.taxonomie.entite.Chapitre;
 
 public interface ChapitreDepot extends JpaRepository<Chapitre, Long> {
 	List<Chapitre> findByProgramme_Id_ClasseIdAndProgramme_Id_MatiereIdOrderByOrdreAsc(Long classeId, Long matiereId);
+	boolean existsByProgramme_Id_MatiereId(Long matiereId);
+	boolean existsByProgramme_Id_ClasseIdAndProgramme_Id_MatiereId(Long classeId, Long matiereId);
 }

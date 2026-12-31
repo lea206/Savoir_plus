@@ -26,7 +26,7 @@ public class SystemeEducatif {
 	@Column(nullable = false)
 	private boolean actif = true;
 
-	protected SystemeEducatif() {}
+	public SystemeEducatif() {}
 
 	public Long getId() { return id; }
 	public String getCode() { return code; }
