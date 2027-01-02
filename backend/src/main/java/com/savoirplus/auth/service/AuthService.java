@@ -42,6 +42,7 @@ public class AuthService {
         private static final SecureRandom HASARD = new SecureRandom();
         private final JetonReinitialisationDepot jetonsReinitialisation;
         private final String adresseFrontend;
+        private final ClassesInscription classes;
         
 
 	public AuthService(
@@ -49,13 +50,15 @@ public class AuthService {
                 PasswordEncoder encodeur, 
                 ServiceJeton jetons,
                 JetonReinitialisationDepot jetonsReinitialisation,
-                @Value("${savoirplus.cors.origines}") String adresseFrontend
+                @Value("${savoirplus.cors.origines}") String adresseFrontend,
+                ClassesInscription classes
         ) {
 	    this.utilisateurs = utilisateurs;
             this.encodeur = encodeur;
             this.jetons = jetons;
             this.jetonsReinitialisation = jetonsReinitialisation;
             this.adresseFrontend = adresseFrontend;
+            this.classes = classes;
 
 	}
 
@@ -80,10 +83,17 @@ public class AuthService {
 			throw ErreurMetier.conflit("Un compte existe déjà avec ce courriel.");
 		}
 
+		if (classes.nom(demande.classeId()).isEmpty()) {
+			throw ErreurMetier.invalide("Cette classe n'existe pas.");
+		}
+
 		Utilisateur utilisateur = new Utilisateur();
 		utilisateur.setNom(demande.nom().trim());
 		utilisateur.setPrenom(demande.prenom().trim());
 		utilisateur.setCourriel(courriel);
+		if (demande.telephone() != null) {
+			utilisateur.setTelephone(demande.telephone().trim());
+		}
 		utilisateur.setMotDePasseHache(encodeur.encode(demande.motDePasse()));
 		utilisateur.setRole(Role.ELEVE);
 		utilisateur.setClasseId(demande.classeId());
@@ -131,7 +141,7 @@ public class AuthService {
 	private ReponseSession session(Utilisateur utilisateur) {
 		ClasseResume classe = utilisateur.getClasseId() == null
 				? null
-				: new ClasseResume(utilisateur.getClasseId(), "");
+				: new ClasseResume(utilisateur.getClasseId(), classes.nom(utilisateur.getClasseId()).orElse(""));
 
 		UtilisateurConnecte infos = new UtilisateurConnecte(
 				utilisateur.getId(), utilisateur.getNom(), utilisateur.getPrenom(),

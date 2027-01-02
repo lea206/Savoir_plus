@@ -1,22 +1,24 @@
 // Écran 05 des maquettes : Réinitialisation du mot de passe
-import { Lock } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ErreurApi } from '@/src/socle/api/client';
 import { useLangue } from '@/src/socle/langue/langue';
-import Logo from '@/src/socle/mise-en-page/Logo';
 import { reinitialiserMotDePasse } from '../api';
+import CadreAuth from '../composants/CadreAuth';
+import ChampMotDePasse from '../composants/ChampMotDePasse';
 
 const textes = {
   fr: {
-    citation: 'Un nouveau départ, et tu reprends là où tu t’étais arrêté.',
+    citation: 'Ton compte, tes leçons, ta progression : tout est conservé.',
     titre: 'Nouveau mot de passe',
-    sousTitre: 'Choisis un nouveau mot de passe pour ton compte.',
+    sousTitre: 'Choisis un mot de passe que tu n’utilises pas ailleurs.',
     motDePasse: 'Nouveau mot de passe',
-    aideMotDePasse: 'Au moins 8 caractères, avec majuscule, minuscule, chiffre et caractère spécial.',
-    confirmation: 'Confirme le mot de passe',
+    indication: 'Au moins 8 caractères',
+    confirmation: 'Confirmer le mot de passe',
+    resaisir: 'Saisis-le à nouveau',
     differents: 'Les deux mots de passe ne correspondent pas.',
-    bouton: 'Enregistrer',
+    bouton: 'Enregistrer le mot de passe',
     envoi: 'Enregistrement…',
     succes: 'Ton mot de passe a été modifié. Tu peux maintenant te connecter.',
     connexion: 'Se connecter',
@@ -25,14 +27,15 @@ const textes = {
     erreur: 'Impossible de joindre le serveur. Réessaie.',
   },
   en: {
-    citation: 'A fresh start, and you pick up right where you left off.',
+    citation: 'Your account, your lessons, your progress: everything is kept.',
     titre: 'New password',
-    sousTitre: 'Choose a new password for your account.',
+    sousTitre: 'Choose a password you don’t use anywhere else.',
     motDePasse: 'New password',
-    aideMotDePasse: 'At least 8 characters, with upper case, lower case, a digit and a special character.',
+    indication: 'At least 8 characters',
     confirmation: 'Confirm your password',
+    resaisir: 'Type it again',
     differents: 'The two passwords do not match.',
-    bouton: 'Save',
+    bouton: 'Save password',
     envoi: 'Saving…',
     succes: 'Your password has been changed. You can now sign in.',
     connexion: 'Sign in',
@@ -83,74 +86,50 @@ export default function PageReinitialisation() {
   let contenu;
   if (!jeton) {
     contenu = (
-      <div className="auth-form">
-        <h1>{t.titre}</h1>
+      <>
         <div className="alert alert-danger" role="alert">{t.lienManquant}</div>
         <Link className="btn btn-primary btn-block btn-lg" to="/mot-de-passe-oublie">{t.nouveauLien}</Link>
-      </div>
+      </>
     );
   } else if (termine) {
     contenu = (
-      <div className="auth-form">
-        <h1>{t.titre}</h1>
+      <>
         <div className="alert alert-success" role="status">{t.succes}</div>
         <Link className="btn btn-primary btn-block btn-lg" to="/connexion">{t.connexion}</Link>
-      </div>
+      </>
     );
   } else {
     contenu = (
-      <form className="auth-form" onSubmit={soumettre}>
-        <div>
-          <h1>{t.titre}</h1>
-          <p className="muted">{t.sousTitre}</p>
-        </div>
-
+      <>
         {erreur && (
           <div className="alert alert-danger" role="alert">
             <span>{erreur} <Link to="/mot-de-passe-oublie">{t.nouveauLien}</Link></span>
           </div>
         )}
 
-        <div className="field">
-          <label className="label" htmlFor="motDePasse">{t.motDePasse}</label>
-          <div className="input-icon">
-            <Lock size={18} aria-hidden="true" />
-            <input id="motDePasse" className={champs.motDePasse ? 'input is-invalid' : 'input'} type="password"
-              autoComplete="new-password" required minLength={8} aria-invalid={!!champs.motDePasse}
-              value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} />
-          </div>
-          {champs.motDePasse
-            ? <span className="error-text">{champs.motDePasse}</span>
-            : <span className="hint">{t.aideMotDePasse}</span>}
-        </div>
+        <ChampMotDePasse id="motDePasse" libelle={t.motDePasse} indication={t.indication} autoComplete="new-password"
+          obligatoire jauge valeur={motDePasse} changer={setMotDePasse} erreur={champs.motDePasse} />
 
-        <div className="field">
-          <label className="label" htmlFor="confirmation">{t.confirmation}</label>
-          <div className="input-icon">
-            <Lock size={18} aria-hidden="true" />
-            <input id="confirmation" className={champs.confirmation ? 'input is-invalid' : 'input'} type="password"
-              autoComplete="new-password" required aria-invalid={!!champs.confirmation}
-              value={confirmation} onChange={(e) => setConfirmation(e.target.value)} />
-          </div>
-          {champs.confirmation && <span className="error-text">{champs.confirmation}</span>}
-        </div>
+        <ChampMotDePasse id="confirmation" libelle={t.confirmation} indication={t.resaisir} autoComplete="new-password"
+          obligatoire valeur={confirmation} changer={setConfirmation} erreur={champs.confirmation} />
 
         <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={envoi}>
           {envoi ? t.envoi : t.bouton}
         </button>
-      </form>
+      </>
     );
   }
 
   return (
-    <div className="auth">
-      <aside className="auth-visual">
-        <div className="bg" style={{ backgroundImage: "url('/images/bg-bibliotheque.jpg')" }} />
-        <div className="overlay" />
-        <Logo vers="/" clair />
-        <blockquote>{t.citation}</blockquote>
-      </aside>
-      <main className="auth-panel">{contenu}</main>
-    </div>
+    <CadreAuth citation={t.citation}>
+      <form className="auth-form" onSubmit={soumettre}>
+        <span className="modal-icon ic-blue" aria-hidden="true"><ShieldCheck size={22} /></span>
+        <div>
+          <h1>{t.titre}</h1>
+          {jeton && !termine && <p className="muted mt-2">{t.sousTitre}</p>}
+        </div>
+        {contenu}
+      </form>
+    </CadreAuth>
   );
 }

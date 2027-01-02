@@ -8,4 +8,5 @@ import com.savoirplus.taxonomie.entite.Classe;
 
 public interface ClasseDepot extends JpaRepository<Classe, Long> {
 	List<Classe> findByCycleIdOrderByOrdreAsc(Long cycleId);
+	boolean existsByCycleId(Long cycleId);
 }
