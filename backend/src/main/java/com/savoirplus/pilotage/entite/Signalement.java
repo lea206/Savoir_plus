@@ -1,26 +1,31 @@
 package com.savoirplus.pilotage.entite;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 /**
  * Table signalement (module pilotage, Tchouli).
  * Implémentation minimale ajoutée pour la route de signalement utilisée
- * depuis l'écran 14 du module lecture (Mvesso-André).
+ * depuis l'écran 14 du module lecture (Mvesso-André), alignée sur 07_pilotage.sql.
  */
 @Entity
 @Table(name = "signalement")
 public class Signalement {
 
+    public static final String MOTIF_SPAM = "SPAM";
+    public static final String MOTIF_PROPOS_DEPLACES = "PROPOS_DEPLACES";
+    public static final String MOTIF_LIEN_EXTERNE = "LIEN_EXTERNE";
+    public static final String MOTIF_ERREUR_SIGNALEE = "ERREUR_SIGNALEE";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 255)
+    @Column(nullable = false, length = 30)
     private String motif;
 
     @Column(name = "date_signalement", nullable = false)
-    private LocalDateTime dateSignalement = LocalDateTime.now();
+    private OffsetDateTime dateSignalement = OffsetDateTime.now();
 
     @Column(nullable = false)
     private Boolean traite = false;
@@ -37,7 +42,7 @@ public class Signalement {
         this.motif = motif;
         this.commentaireId = commentaireId;
         this.utilisateurId = utilisateurId;
-        this.dateSignalement = LocalDateTime.now();
+        this.dateSignalement = OffsetDateTime.now();
         this.traite = false;
     }
 
@@ -47,8 +52,8 @@ public class Signalement {
     public String getMotif() { return motif; }
     public void setMotif(String motif) { this.motif = motif; }
 
-    public LocalDateTime getDateSignalement() { return dateSignalement; }
-    public void setDateSignalement(LocalDateTime dateSignalement) { this.dateSignalement = dateSignalement; }
+    public OffsetDateTime getDateSignalement() { return dateSignalement; }
+    public void setDateSignalement(OffsetDateTime dateSignalement) { this.dateSignalement = dateSignalement; }
 
     public Boolean getTraite() { return traite; }
     public void setTraite(Boolean traite) { this.traite = traite; }
