@@ -109,8 +109,11 @@ h2 { font-size: 22px; }
 h3 { font-size: 17px; }
 h4 { font-size: 15px; }
 p { margin: 0; }
-a { color: var(--link); text-decoration: none; }
-a:hover { text-decoration: underline; }
+/* Dans la couche base : les classes de couleur de Tailwind (text-white…) restent prioritaires sur un lien. */
+@layer base {
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+}
 img { max-width: 100%; display: block; }
 svg { flex-shrink: 0; }
 button { font: inherit; cursor: pointer; }
@@ -123,7 +126,7 @@ button { font: inherit; cursor: pointer; }
 .text-center { text-align: center; }
 .mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; } .mt-4 { margin-top: 16px; } .mt-6 { margin-top: 24px; } .mt-8 { margin-top: 32px; }
 .mb-2 { margin-bottom: 8px; } .mb-4 { margin-bottom: 16px; }
-.flex { display: flex; } .items-center { align-items: center; } .between { justify-content: space-between; }
+.items-center { align-items: center; } .between { justify-content: space-between; }
 .gap-1 { gap: 4px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; } .gap-6 { gap: 24px; }
 .wrap { flex-wrap: wrap; }
 .col { display: flex; flex-direction: column; }
@@ -133,7 +136,7 @@ button { font: inherit; cursor: pointer; }
 .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .span-2 { grid-column: span 2; }
-.hidden { display: none !important; }
+/* .flex et .hidden viennent de Tailwind, pour que « hidden md:block » et « flex lg:hidden » fonctionnent. */
 
 /* ---------- 3. COMPOSANTS ---------- */
 
@@ -287,7 +290,7 @@ button { font: inherit; cursor: pointer; }
 .segmented button.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
 
 /* Tableaux */
-.table-wrap { overflow-x: auto; }
+.table-wrap { position: relative; overflow-x: auto; }
 .table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
 .table th { text-align: left; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--text-3); background: var(--surface-2); padding: 11px 16px; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .table td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }

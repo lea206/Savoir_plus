@@ -1,4 +1,5 @@
 // Écran 21 : aucun résultat ou liste vide.
+import { Inbox } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 interface Props {
@@ -13,7 +14,8 @@ export default function EtatVide({
   children,
 }: Props) {
   return (
-    <div className="card">
+    <div className="card empty-state">
+      <span className="art" aria-hidden="true"><Inbox size={36} /></span>
       <h2>{titre}</h2>
       <p>{message}</p>
       {children}
