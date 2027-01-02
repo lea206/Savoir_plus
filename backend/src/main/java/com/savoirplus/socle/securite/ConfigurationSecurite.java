@@ -39,6 +39,8 @@ public class ConfigurationSecurite{
                 .authorizeHttpRequests(regles -> regles
                         .requestMatchers("/api/auth/**", "/error").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        // Protégées par un jeton de lecture dans l'adresse (voir JetonMedia).
+                        .requestMatchers(HttpMethod.GET, "/api/lecons/*/video", "/api/lecons/*/fichiers/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/medias/miniatures/**", "/api/vitrine/**", "/api/catalogue/**").permitAll()
                         .anyRequest().authenticated()
                         )

@@ -8,6 +8,7 @@ interface ListeLeconsChapitreProps {
   lecons: LeconResume[];
   leconActiveId: number;
   matiereNom?: string;
+  symbole?: string;
   chapitreTitre?: string;
   mode?: 'details' | 'lecture';
 }
@@ -16,6 +17,7 @@ export default function ListeLeconsChapitre({
   lecons,
   leconActiveId,
   matiereNom = 'Mathématiques',
+  symbole,
   chapitreTitre = 'Chapitre',
   mode = 'lecture',
 }: ListeLeconsChapitreProps) {
@@ -38,7 +40,7 @@ export default function ListeLeconsChapitre({
         </div>
         {mode === 'details' && (
           <Link
-            to="/eleve/catalogue"
+            to="/eleve/exploration"
             className="text-xs font-semibold text-blue-600 hover:text-blue-700 shrink-0"
           >
             Tout voir
@@ -65,6 +67,7 @@ export default function ListeLeconsChapitre({
               >
                 <VignetteLecon
                   miniature={lecon.miniature}
+                  symbole={symbole}
                   titre={lecon.titre}
                   duree={lecon.duree}
                   reserveeAbonnes={lecon.reserveeAbonnes}
