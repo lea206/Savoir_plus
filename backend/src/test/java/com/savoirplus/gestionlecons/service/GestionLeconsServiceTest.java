@@ -209,6 +209,26 @@ class GestionLeconsServiceTest {
 	}
 
 	@Test
+	void televerserVideo_remplaceUnCheminDeDemonstration() {
+		Lecon lecon = new Lecon();
+		lecon.setId(5L);
+		lecon.setFichierVideo("videos/maths-tle-c/limites.mp4");
+		VersionVideo ancienne = new VersionVideo();
+		ancienne.setId(8L);
+		ancienne.setLecon(lecon);
+		ancienne.setQualite(Qualite.Q720P);
+		ancienne.setChemin("videos/maths-tle-c/limites.mp4");
+
+		when(leconDepot.findById(5L)).thenReturn(Optional.of(lecon));
+		when(versionVideoDepot.findByLeconIdOrderByIdAsc(5L)).thenReturn(List.of(ancienne));
+
+		service.televerserVideo(5L,
+				new MockMultipartFile("fichier", "cours.mp4", "video/mp4", new byte[] { 1, 2, 3 }), Qualite.Q720P, 1L);
+
+		assertTrue(Files.exists(dossierMedias.videos().resolve(lecon.getFichierVideo())));
+	}
+
+	@Test
 	void supprimerLecon_supprimeDependancesEtLecon() {
 		Lecon lecon = new Lecon();
 		lecon.setId(15L);

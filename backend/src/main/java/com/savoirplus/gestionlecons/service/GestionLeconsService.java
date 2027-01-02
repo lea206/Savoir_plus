@@ -793,8 +793,9 @@ public class GestionLeconsService {
 		}
 		try {
 			Files.deleteIfExists(dossierMedias.fichier(dossier, nomFichier));
-		} catch (IOException ignored) {
-			// On ne bloque pas la suppression logique si le fichier physique n'existe plus
+		} catch (IOException | IllegalArgumentException ignored) {
+			// On ne bloque pas la suppression logique si le fichier physique n'existe plus,
+			// ni si le chemin vient des données de démonstration (« videos/… », hors du dossier).
 		}
 	}
 
@@ -806,7 +807,7 @@ public class GestionLeconsService {
 				throw ErreurMetier.introuvable("Fichier introuvable sur le serveur.");
 			}
 			return resource;
-		} catch (IOException e) {
+		} catch (IOException | IllegalArgumentException e) {
 			throw ErreurMetier.introuvable("Fichier introuvable sur le serveur.");
 		}
 	}
