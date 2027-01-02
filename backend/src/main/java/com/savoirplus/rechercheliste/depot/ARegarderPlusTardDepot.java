@@ -31,7 +31,7 @@ public interface ARegarderPlusTardDepot
                    l.reservee_abonnes AS "reserveeAbonnes",
                    c.id               AS "chapitreId",
                    c.titre            AS "chapitreTitre",
-                   p.date_ajout       AS "dateAjout"
+                   CAST(p.date_ajout AS TEXT) AS "dateAjout"
             FROM a_regarder_plus_tard p
             JOIN lecon l    ON l.id = p.lecon_id
             JOIN chapitre c ON c.id = l.chapitre_id

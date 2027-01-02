@@ -1,6 +1,6 @@
 package com.savoirplus.rechercheliste.depot;
 
-import java.time.OffsetDateTime;
+// import java.time.OffsetDateTime;
 
 /**
  * Une ligne renvoyée par la requête de la liste (lecture seule).
@@ -17,5 +17,6 @@ public interface PlusTardLigne {
     Boolean getReserveeAbonnes();
     Long getChapitreId();
     String getChapitreTitre();
-    OffsetDateTime getDateAjout();
+    // OffsetDateTime getDateAjout();
+    String getDateAjout();
 }

@@ -1,6 +1,6 @@
 package com.savoirplus.rechercheliste.dto;
 
-import java.time.OffsetDateTime;
+// import java.time.OffsetDateTime;
 
 /**
  * Une leçon de la liste « À regarder plus tard », telle que l'écran la reçoit.
@@ -13,5 +13,6 @@ public record PlusTardDto(
         boolean reserveeAbonnes,
         Long chapitreId,
         String chapitreTitre,
-        OffsetDateTime dateAjout
+        // OffsetDateTime dateAjout
+        String dateAjout
 ) { }
