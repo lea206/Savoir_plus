@@ -1,0 +1,449 @@
+/* Styles propres au module catalogue (écrans 07 à 12).
+   Toutes les classes commencent par « ct- » pour ne jamais entrer en conflit
+   avec les styles communs du socle (importé dans routes.tsx, sans toucher à index.css). */
+
+.ct-conteneur-public {
+  padding-top: 28px;
+  padding-bottom: 16px;
+}
+
+.ct-corps {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.ct-pied-public {
+  margin-top: 40px;
+  padding: 20px 24px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.ct-pied-public a {
+  margin-left: 12px;
+  color: var(--text-2);
+}
+
+/* Liens actifs dans l'en-tête public */
+.ct-header-public .site-nav a.actif {
+  color: var(--primary-600);
+  background: var(--primary-50);
+  font-weight: 600;
+}
+
+/* Barre des 5 étapes : les étiquettes déjà franchies sont cliquables et gardent la couleur du socle */
+.ct-stepper a.txt {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ct-stepper a.txt:hover {
+  color: var(--primary-600);
+  text-decoration: none;
+}
+
+.ct-stepper li {
+  transition: border-color 0.15s;
+}
+
+/* Raccourcis de l'écran 07 (« Ma classe », « Parcourir par système éducatif ») */
+.ct-raccourci {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 24px;
+}
+
+.ct-icone-raccourci {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--primary-50);
+  color: var(--primary-600);
+}
+
+[data-theme="dark"] .ct-icone-raccourci {
+  color: #BFD3FB;
+}
+
+.ct-sur-titre {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-3);
+  margin-bottom: 4px;
+}
+
+.ct-raccourci h2 {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.ct-actions-chapitres {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ct-raccourci p {
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.ct-chevron {
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+
+/* Tuiles de matière (écrans 07 et 10) */
+.ct-symbole {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 24px var(--font-title);
+  flex-shrink: 0;
+}
+
+.ct-tile-matiere {
+  gap: 10px;
+}
+
+.ct-tile-matiere h3,
+.ct-matiere-carte h3 {
+  font-size: 17px;
+}
+
+.ct-matiere-carte {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ct-matiere-carte h3 {
+  margin-top: 2px;
+}
+
+/* Systèmes éducatifs (écran 08) */
+.ct-choice-titre {
+  font-size: 21px;
+  margin: 0;
+}
+
+.ct-choice-desc {
+  color: var(--text-2);
+  font-size: 14.5px;
+  line-height: 1.5;
+  margin: 0;
+  flex: 1;
+}
+
+.ct-flag-fr {
+  background: color-mix(in srgb, #2563EB 13%, var(--surface));
+  color: #2563EB;
+}
+
+.ct-flag-en {
+  background: color-mix(in srgb, #D97706 15%, var(--surface));
+  color: #B45309;
+}
+
+[data-theme="dark"] .ct-flag-fr {
+  color: #93C5FD;
+}
+
+[data-theme="dark"] .ct-flag-en {
+  color: #FCD34D;
+}
+
+.ct-compteurs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+
+.ct-compteurs span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Cycles et classes (écran 09) */
+.ct-classe-carte {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+}
+
+.ct-classe-carte h3 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.ct-classe-carte p {
+  margin: 0;
+}
+
+.ct-mono {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font: 700 16px var(--font-title);
+  background: var(--surface-2);
+  color: var(--primary-700);
+  border: 1px solid var(--border);
+}
+
+[data-theme="dark"] .ct-mono {
+  color: #BFD3FB;
+}
+
+.ct-bloc-filtres {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ct-tabs-lecons {
+  display: flex;
+  flex-wrap: nowrap;
+}
+
+.ct-tabs-lecons .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Champs de filtre et tri (écrans 10, 11, 12) */
+.ct-filtre {
+  width: 100%;
+  max-width: 340px;
+}
+
+.ct-filtre-barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+}
+
+.ct-filtre-barre .tabs {
+  flex: 1 1 auto;
+  border-bottom: 0;
+}
+
+.ct-tri {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.ct-tri .select {
+  width: auto;
+  min-width: 200px;
+  height: 42px;
+  font-size: 14px;
+}
+
+/* Chapitres (écran 11) */
+.ct-bloc-progression {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--r);
+  background: var(--primary-50);
+  color: var(--primary-700);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+[data-theme="dark"] .ct-bloc-progression {
+  color: #BFD3FB;
+}
+
+.ct-liste-chapitres {
+  overflow: hidden;
+}
+
+.ct-chapitre-ligne {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  color: inherit;
+  background: var(--surface);
+  transition: background 0.15s;
+}
+
+.ct-chapitre-ligne:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.ct-chapitre-ligne + .ct-chapitre-ligne {
+  border-top: 1px solid var(--border);
+}
+
+.ct-chapitre-num {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-weight: 700;
+  font-size: 14px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+}
+
+.ct-chapitre-num.done {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: transparent;
+}
+
+.ct-chapitre-num.current {
+  background: var(--primary-50);
+  color: var(--primary-700);
+  border-color: var(--primary-100);
+}
+
+.ct-chapitre-corps {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ct-chapitre-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.ct-titre-chapitre {
+  font-size: 15.5px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.ct-chapitre-bas {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ct-chapitre-bas > span {
+  white-space: nowrap;
+  min-width: 96px;
+}
+
+.ct-chapitre-barre {
+  flex: 1;
+  max-width: 360px;
+}
+
+/* Petits écrans : une colonne de cartes pleine largeur comme sur les maquettes mobiles */
+@media (max-width: 560px) {
+  .ct-matieres-compactes.grid-4 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .ct-matieres-compactes .tile,
+  .ct-matieres-compactes .ct-matiere-carte {
+    padding: 16px;
+    gap: 10px;
+  }
+
+  .ct-matieres-compactes .ct-symbole {
+    width: 46px;
+    height: 46px;
+    font-size: 22px;
+    border-radius: 12px;
+  }
+
+  .ct-matieres-compactes h3 {
+    font-size: 16px;
+  }
+
+  .ct-raccourci {
+    padding: 18px;
+    gap: 14px;
+  }
+
+  .ct-raccourci h2 {
+    font-size: 16px;
+  }
+
+  .ct-raccourci p {
+    font-size: 13px;
+  }
+
+  .ct-page-header-filtre {
+    max-width: none !important;
+  }
+
+  .ct-tri {
+    width: 100%;
+  }
+
+  .ct-tri .select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ct-chapitre-ligne {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .ct-chapitre-num {
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+  }
+
+  .ct-chapitre-barre {
+    max-width: none;
+  }
+}
+
+@media (min-width: 561px) and (max-width: 768px) {
+  .ct-page-header-filtre {
+    max-width: none !important;
+  }
+}
