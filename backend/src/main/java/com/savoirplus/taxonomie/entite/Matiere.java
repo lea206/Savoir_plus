@@ -23,7 +23,7 @@ public class Matiere {
 	@Column(nullable = false, length = 20)
 	private String couleur;
 
-	protected Matiere() {}
+	public Matiere() {}
 
 	public Long getId() { return id; }
 	public String getNom() { return nom; }

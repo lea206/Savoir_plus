@@ -1,18 +1,18 @@
 // Écran 04 des maquettes : Mot de passe oublié
-import { ArrowLeft, Mail } from 'lucide-react';
+import { ArrowLeft, KeyRound, Mail } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ErreurApi } from '@/src/socle/api/client';
 import { useLangue } from '@/src/socle/langue/langue';
-import Logo from '@/src/socle/mise-en-page/Logo';
 import { motDePasseOublie } from '../api';
+import CadreAuth from '../composants/CadreAuth';
 
 const textes = {
   fr: {
-    citation: 'Pas de panique : on t’aide à retrouver l’accès à tes leçons.',
-    titre: 'Mot de passe oublié',
-    sousTitre: 'Saisis l’adresse e-mail de ton compte. Nous t’enverrons un lien pour choisir un nouveau mot de passe.',
-    courriel: 'Adresse e-mail',
+    citation: 'Pas de panique : tu retrouves l’accès à ton compte en deux minutes.',
+    titre: 'Mot de passe oublié ?',
+    sousTitre: 'Saisis l’adresse de ton compte. Nous t’enverrons un lien pour choisir un nouveau mot de passe.',
+    courriel: 'Adresse électronique',
     bouton: 'Envoyer le lien',
     envoi: 'Envoi…',
     succes: 'Si un compte existe avec cette adresse, un lien de réinitialisation vient d’être envoyé. Il est valable 30 minutes.',
@@ -20,8 +20,8 @@ const textes = {
     erreur: 'Impossible de joindre le serveur. Réessaie.',
   },
   en: {
-    citation: 'Don’t worry: we’ll help you get back to your lessons.',
-    titre: 'Forgot your password',
+    citation: 'Don’t worry: you’ll be back in your account in two minutes.',
+    titre: 'Forgot your password?',
     sousTitre: 'Enter your account’s email address. We’ll send you a link to choose a new password.',
     courriel: 'Email address',
     bouton: 'Send the link',
@@ -55,47 +55,39 @@ export default function PageMotDePasseOublie() {
   }
 
   return (
-    <div className="auth">
-      <aside className="auth-visual">
-        <div className="bg" style={{ backgroundImage: "url('/images/bg-classe.jpg')" }} />
-        <div className="overlay" />
-        <Logo vers="/" clair />
-        <blockquote>{t.citation}</blockquote>
-      </aside>
+    <CadreAuth citation={t.citation}>
+      <form className="auth-form" onSubmit={soumettre}>
+        <span className="modal-icon ic-blue" aria-hidden="true"><KeyRound size={22} /></span>
+        <div>
+          <h1>{t.titre}</h1>
+          <p className="muted mt-2">{t.sousTitre}</p>
+        </div>
 
-      <main className="auth-panel">
-        <form className="auth-form" onSubmit={soumettre}>
-          <div>
-            <h1>{t.titre}</h1>
-            <p className="muted">{t.sousTitre}</p>
-          </div>
+        {envoye ? (
+          <div className="alert alert-success" role="status">{t.succes}</div>
+        ) : (
+          <>
+            {erreur && <div className="alert alert-danger" role="alert">{erreur}</div>}
 
-          {envoye ? (
-            <div className="alert alert-success" role="status">{t.succes}</div>
-          ) : (
-            <>
-              {erreur && <div className="alert alert-danger" role="alert">{erreur}</div>}
-
-              <div className="field">
-                <label className="label" htmlFor="courriel">{t.courriel}</label>
-                <div className="input-icon">
-                  <Mail size={18} aria-hidden="true" />
-                  <input id="courriel" className="input" type="email" autoComplete="email" required
-                    value={courriel} onChange={(e) => setCourriel(e.target.value)} />
-                </div>
+            <div className="field">
+              <label className="label" htmlFor="courriel">{t.courriel} <span className="req" aria-hidden="true">*</span></label>
+              <div className="input-icon">
+                <Mail size={18} aria-hidden="true" />
+                <input id="courriel" className="input" type="email" autoComplete="email" placeholder="nom@exemple.cm" required
+                  value={courriel} onChange={(e) => setCourriel(e.target.value)} />
               </div>
+            </div>
 
-              <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={envoi}>
-                {envoi ? t.envoi : t.bouton}
-              </button>
-            </>
-          )}
+            <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={envoi}>
+              {envoi ? t.envoi : t.bouton}
+            </button>
+          </>
+        )}
 
-          <Link className="small" to="/connexion">
-            <ArrowLeft size={14} aria-hidden="true" /> {t.retour}
-          </Link>
-        </form>
-      </main>
-    </div>
+        <Link className="btn btn-ghost" style={{ alignSelf: 'center' }} to="/connexion">
+          <ArrowLeft size={16} aria-hidden="true" /> {t.retour}
+        </Link>
+      </form>
+    </CadreAuth>
   );
 }

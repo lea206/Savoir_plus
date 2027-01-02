@@ -34,7 +34,7 @@ public class Chapitre {
 	})
 	private ClasseMatiere programme;
 
-	protected Chapitre() {}
+	public Chapitre() {}
 
 	public Long getId() { return id; }
 	public String getTitre() { return titre; }

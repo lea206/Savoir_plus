@@ -16,12 +16,12 @@ export default function BanniereEleve({ classe, indicateurs, enCours }: TableauD
   });
 
   return (
-    <section className="banner">
+    <section className="banner banniere-accueil">
       <div className="bg" style={{ backgroundImage: "url('/images/bg-classe.jpg')" }} />
       <div className="overlay" />
       <div className="inner banniere-eleve">
         <div className="col gap-3 grow">
-          <span className="small" style={{ color: '#BFDBFE' }}>
+          <span className="small">
             {date.charAt(0).toUpperCase() + date.slice(1)} · {classe.nom} · {classe.systeme}
           </span>
           <h1>{t.bonjour(prenom)}</h1>

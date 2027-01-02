@@ -32,7 +32,8 @@ function adresse(chemin: string, parametres: Parametres = {}) {
 
 async function appeler<T>(methode: string, url: string, corps?: unknown): Promise<T> {
   const entetes: Record<string, string> = { Accept: 'application/json' };
-  const jeton = obtenirSession()?.jeton;
+  // Connexion et inscription : pas de jeton, sinon une ancienne session expirée les ferait refuser.
+  const jeton = url.startsWith(`${ADRESSE}/auth/`) ? undefined : obtenirSession()?.jeton;
   if (jeton) entetes.Authorization = `Bearer ${jeton}`;
 
   // Un FormData (envoi de fichier) part tel quel ; le reste est converti en JSON.

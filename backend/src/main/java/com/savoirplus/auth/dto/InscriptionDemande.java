@@ -15,5 +15,6 @@ public record InscriptionDemande(
             @Pattern(regexp = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[^A-Za-z0-9]).*$",
                     message = "une majuscule, une minuscule, un chiffre et un caractère spécial"
                     )String motDePasse,
+        @Pattern(regexp = "^\\s*(\\+?237[\\s.-]?)?6([\\s.-]?\\d){8}\\s*$", message = "Numéro invalide. Exemple : 6XX XX XX XX.") String telephone,
         @NotNull(message = "choisi ta classe")Long classeId
     ){}
