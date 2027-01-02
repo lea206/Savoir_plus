@@ -2,7 +2,11 @@
 // Utiliser le client commun de src/socle/api/client.ts.
 
 import { api } from '@/src/socle/api/client';
+import type { LeconVue } from '@/src/modules/recherche-liste/types';
 import type {
+  CommentaireUtilisateur,
+  PaiementUtilisateur,
+  Resume,
   Profil,
   ParametresPlateforme,
   UtilisateurListe,
@@ -14,6 +18,8 @@ import type {
 // ==========================================
 
 export const getProfil = () => api.get<Profil>('/profil');
+
+export const getResume = () => api.get<Resume>('/profil/resume');
 
 export const updateProfil = (data: Partial<Profil>) =>
   api.put<Profil>('/profil', data);
@@ -49,3 +55,8 @@ export const desactiverUtilisateur = (id: number) =>
 
 export const reactiverUtilisateur = (id: number) =>
   api.patch<void>(`/admin/utilisateurs/${id}/reactiver`);
+
+export const getResumeUtilisateur = (id: number) => api.get<Resume>(`/admin/utilisateurs/${id}/resume`);
+export const getHistorique = (id: number) => api.get<LeconVue[]>(`/admin/utilisateurs/${id}/historique`);
+export const getPaiements = (id: number) => api.get<PaiementUtilisateur[]>(`/admin/utilisateurs/${id}/paiements`);
+export const getCommentaires = (id: number) => api.get<CommentaireUtilisateur[]>(`/admin/utilisateurs/${id}/commentaires`);

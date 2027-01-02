@@ -1,14 +1,20 @@
 // Écran 36 des maquettes : Profil administrateur et paramètres
+import { ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { getParametres, updateParametres } from '../api';
-import type { ParametresPlateforme, Langue, Theme, QualiteVideo } from '../types';
+import { mettreAJourUtilisateur } from '@/src/socle/session/session';
+import { getParametres, getProfil, updateParametres, updateProfil } from '../api';
+import FormulaireMotDePasse from '../composants/FormulaireMotDePasse';
+import type { ParametresPlateforme, Profil, Langue, Theme, QualiteVideo } from '../types';
 
 export default function PageProfilAdmin() {
+  const [profil, setProfil] = useState<Profil | null>(null);
   const [params, setParams] = useState<ParametresPlateforme | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
-  const [onglet, setOnglet] = useState<'profil' | 'securite' | 'parametres'>('parametres');
+  const [message, setMessage] = useState<string | null>(null);
+  const [onglet, setOnglet] = useState<'profil' | 'securite' | 'parametres'>('profil');
 
   useEffect(() => {
+    getProfil().then(setProfil).catch(() => setErreur('Impossible de charger le profil.'));
     getParametres()
       .then(setParams)
       .catch(() => setErreur('Impossible de charger les paramètres.'));
@@ -20,7 +26,7 @@ export default function PageProfilAdmin() {
     try {
       await updateParametres(params);
       setErreur(null);
-      alert('Paramètres enregistrés.');
+      setMessage('Paramètres enregistrés.');
     } catch {
       setErreur('Erreur lors de l’enregistrement.');
     }
@@ -36,16 +42,31 @@ export default function PageProfilAdmin() {
   if (!params) return <p>Chargement...</p>;
 
   return (
-    <div>
-      <h1>Profil administrateur et paramètres</h1>
-      {erreur && <p className="badge">{erreur}</p>}
+    <div className="col gap-4">
+      {profil && (
+        <section className="card card-body flex gap-4 wrap" style={{ alignItems: 'center' }}>
+          <span className="avatar avatar-xl" style={{ background: 'var(--navy)', color: '#fff' }} aria-hidden="true">
+            {`${profil.prenom[0] ?? ''}${profil.nom[0] ?? ''}`.toUpperCase()}
+          </span>
+          <div className="col gap-2">
+            <h1 style={{ fontSize: 26 }}>{profil.prenom} {profil.nom}</h1>
+            <p className="small muted">{[profil.courriel, profil.fonction].filter(Boolean).join(' · ')}</p>
+            <div><span className="badge badge-premium"><ShieldCheck size={12} aria-hidden="true" /> Administrateur</span></div>
+          </div>
+        </section>
+      )}
+      {erreur && <div className="alert alert-danger" role="alert">{erreur}</div>}
+      {message && <div className="alert alert-success" role="status">{message}</div>}
 
-      <div className="btn-group">
+      <div className="tabs" role="tablist">
         {(['profil', 'securite', 'parametres'] as const).map((o) => (
           <button
             key={o}
-            className={`btn ${onglet === o ? 'btn-primary' : 'btn-secondary'}`}
-            onClick={() => setOnglet(o)}
+            type="button"
+            role="tab"
+            aria-selected={onglet === o}
+            className={`tab${onglet === o ? ' active' : ''}`}
+            onClick={() => { setOnglet(o); setMessage(null); }}
           >
             {o === 'profil' && 'Profil'}
             {o === 'securite' && 'Sécurité'}
@@ -55,7 +76,7 @@ export default function PageProfilAdmin() {
       </div>
 
       {onglet === 'parametres' && (
-        <form onSubmit={enregistrer} className="card grid grid-2">
+        <form onSubmit={enregistrer} className="card card-body grid grid-2">
           <label>
             Langue par défaut
             <select
@@ -168,17 +189,53 @@ export default function PageProfilAdmin() {
         </form>
       )}
 
-      {onglet === 'profil' && (
-        <div className="card">
-          <p>Informations de l’administrateur (dépend de l’entité Utilisateur d’Abondo).</p>
-        </div>
-      )}
-
-      {onglet === 'securite' && (
-        <div className="card">
-          <p>Double authentification et mot de passe (à venir).</p>
-        </div>
-      )}
+      {onglet === 'profil' && profil && <IdentiteAdmin profil={profil} setProfil={setProfil} />}
+      {onglet === 'securite' && <FormulaireMotDePasse />}
     </div>
+  );
+}
+const IDENTITE = [
+  ['nom', 'Nom', 'text', true],
+  ['prenom', 'Prénom', 'text', true],
+  ['courriel', 'Adresse électronique', 'email', true],
+  ['telephone', 'Téléphone', 'tel', false],
+  ['fonction', 'Fonction', 'text', false],
+] as const;
+
+function IdentiteAdmin({ profil: initial, setProfil: publier }: { profil: Profil; setProfil: (p: Profil) => void }) {
+  const [profil, setProfil] = useState(initial);
+  const [message, setMessage] = useState<{ texte: string; erreur: boolean } | null>(null);
+
+  const enregistrer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!profil) return;
+    try {
+      const enregistre = await updateProfil(profil);
+      const { nom, prenom, courriel } = enregistre;
+      publier(enregistre);
+      mettreAJourUtilisateur({ nom, prenom, courriel });
+      setMessage({ texte: 'Profil enregistré.', erreur: false });
+    } catch (err) {
+      setMessage({ texte: err instanceof Error ? err.message : 'Enregistrement impossible.', erreur: true });
+    }
+  };
+
+  return (
+    <form className="card card-body col gap-4" onSubmit={enregistrer}>
+      {message && <div className={`alert alert-${message.erreur ? 'danger' : 'success'}`} role="status">{message.texte}</div>}
+      {profil && (
+        <>
+          <div className="form-grid">
+            {IDENTITE.map(([cle, libelle, type, requis]) => (
+              <label className={`field${cle === 'fonction' ? ' full' : ''}`} key={cle}>
+                <span className="label">{libelle}</span>
+                <input className="input" type={type} required={requis} value={profil[cle] ?? ''} onChange={(e) => setProfil({ ...profil, [cle]: e.target.value })} />
+              </label>
+            ))}
+          </div>
+          <div style={{ textAlign: 'right' }}><button type="submit" className="btn btn-primary">Enregistrer</button></div>
+        </>
+      )}
+    </form>
   );
 }

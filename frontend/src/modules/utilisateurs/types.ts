@@ -47,14 +47,48 @@ export type UtilisateurListe = {
   courriel: string;
   role: Role;
   actif: boolean;
-  classeId?: number | null;
+  classe: string | null;
+  abonnement: string | null;
+  dateInscription: string;
 };
 
-// Réponse paginée Spring (Page<Utilisateur>)
+// Une page de la liste ; totaux porte sur toute la plateforme, sans les filtres.
 export type PageUtilisateurs = {
   content: UtilisateurListe[];
   totalElements: number;
   totalPages: number;
   number: number;
   size: number;
+  totaux: { comptes: number; actifs: number; abonnes: number; suspendus: number; eleves: number; admins: number };
+};
+
+/** Données calculées : classe, abonnement en cours et chiffres clés. */
+export type Resume = {
+  classe: string | null;
+  systeme: string | null;
+  abonnement: string | null;
+  finAbonnement: string | null;
+  leconsVues: number;
+  leconsTerminees: number;
+  tempsVisionne: number;
+  commentaires: number;
+};
+
+export type PaiementUtilisateur = {
+  id: number;
+  reference: string;
+  formule: string;
+  montant: number;
+  operateur: 'ORANGE_MONEY' | 'MTN_MOMO';
+  statut: 'EN_ATTENTE' | 'REUSSI' | 'ECHOUE';
+  date: string;
+};
+
+export type CommentaireUtilisateur = {
+  id: number;
+  texte: string;
+  statut: 'PUBLIE' | 'EN_ATTENTE' | 'MASQUE';
+  date: string;
+  leconId: number;
+  lecon: string;
 };

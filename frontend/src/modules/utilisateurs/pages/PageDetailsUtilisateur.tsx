@@ -1,113 +1,134 @@
 // Écran 25 des maquettes : Détails d'un utilisateur
-import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Ban, CalendarDays, Clock, MessageSquare, RotateCcw, Video } from 'lucide-react';
+import { useCallback, useState, type ReactNode } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { BadgeStatutPaiement } from '@/src/modules/abonnements/composants/BadgesStatut';
+import { formaterDate, formaterDateHeure, formaterFcfa, LIBELLES_OPERATEUR } from '@/src/modules/abonnements/utils';
+import { Indicateur } from '@/src/modules/pilotage/composants/elements';
+import { duree, initiales, nombre } from '@/src/modules/pilotage/utils';
+import LignesHistorique from '@/src/modules/recherche-liste/composants/LignesHistorique';
+import EtatsDonnees from '@/src/socle/composants/EtatsDonnees';
+import { useDonnees } from '@/src/socle/hooks/useDonnees';
+import { useSession } from '@/src/socle/session/session';
 import {
-  getUtilisateur,
-  desactiverUtilisateur,
+  desactiverUtilisateur, getCommentaires, getHistorique, getPaiements, getResumeUtilisateur, getUtilisateur,
   reactiverUtilisateur,
 } from '../api';
-import type { Profil } from '../types';
+
+const ONGLETS = [['historique', 'Historique'], ['paiements', 'Paiements'], ['commentaires', 'Commentaires']] as const;
+const STATUTS = { PUBLIE: 'Publié', EN_ATTENTE: 'En attente', MASQUE: 'Masqué' };
 
 export default function PageDetailsUtilisateur() {
-  const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-  const [utilisateur, setUtilisateur] = useState<Profil | null>(null);
-  const [chargement, setChargement] = useState(true);
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [onglet, setOnglet] = useState<'infos' | 'historique' | 'paiements' | 'commentaires'>('infos');
+  const id = Number(useParams().utilisateurId);
+  const moi = useSession()?.utilisateur.id;
+  const charger = useCallback(async () => {
+    const [utilisateur, resume, historique, paiements, commentaires] = await Promise.all([
+      getUtilisateur(id), getResumeUtilisateur(id), getHistorique(id), getPaiements(id), getCommentaires(id),
+    ]);
+    return { utilisateur, resume, historique, paiements, commentaires };
+  }, [id]);
+  const { donnees, erreur, chargement, recharger } = useDonnees(charger);
+  const [onglet, setOnglet] = useState<(typeof ONGLETS)[number][0]>('historique');
+  const [probleme, setProbleme] = useState<string | null>(null);
 
-  const charger = () => {
-    if (!id) return;
-    setChargement(true);
-    getUtilisateur(Number(id))
-      .then((u) => {
-        setUtilisateur(u);
-        setErreur(null);
-      })
-      .catch(() => setErreur('Utilisateur introuvable.'))
-      .finally(() => setChargement(false));
-  };
-
-  useEffect(charger, [id]);
-
-  const basculerActif = async () => {
-    if (!utilisateur) return;
+  const basculer = async () => {
+    if (!donnees) return;
+    const { actif, prenom, nom } = donnees.utilisateur;
+    if (actif && !window.confirm(`Suspendre le compte de ${prenom} ${nom} ? Cette personne ne pourra plus se connecter.`)) return;
     try {
-      if (utilisateur.actif) await desactiverUtilisateur(utilisateur.id);
-      else await reactiverUtilisateur(utilisateur.id);
-      charger();
-    } catch {
-      setErreur('Erreur lors de la mise à jour.');
+      await (actif ? desactiverUtilisateur(id) : reactiverUtilisateur(id));
+      setProbleme(null);
+      recharger();
+    } catch (e) {
+      setProbleme(e instanceof Error ? e.message : 'Modification impossible.');
     }
   };
 
-  if (chargement) return <p>Chargement...</p>;
-  if (erreur) return <p className="badge">{erreur}</p>;
-  if (!utilisateur) return <p>Utilisateur introuvable.</p>;
-
   return (
-    <div>
-      <button className="btn btn-secondary" onClick={() => navigate('/admin/utilisateurs')}>
-        ← Retour
-      </button>
+    <div className="col gap-4">
+      <div><Link className="btn btn-ghost btn-sm" to="/admin/utilisateurs"><ArrowLeft size={16} aria-hidden="true" /> Utilisateurs</Link></div>
+      <EtatsDonnees chargement={chargement && !donnees} erreur={erreur} onReessayer={recharger}>
+        {donnees && (() => {
+          const { utilisateur: u, resume: r, historique, paiements, commentaires } = donnees;
+          const infos: [string, ReactNode][] = [
+            ['Rôle', u.role === 'ADMIN' ? 'Administrateur' : 'Élève'],
+            ['Système', r.systeme],
+            ['Classe', r.classe],
+            ['Établissement', u.etablissement],
+            ['Ville', u.ville],
+            ['Abonnement', r.abonnement && `${r.abonnement}, jusqu'au ${formaterDate(r.finAbonnement!)}`],
+            ['Dernière connexion', u.derniereConnexion && formaterDateHeure(u.derniereConnexion)],
+            ['Langue et thème', `${u.langue === 'ANGLAIS' ? 'Anglais' : 'Français'} · ${u.theme === 'SOMBRE' ? 'Sombre' : 'Clair'}`],
+          ];
+          return (
+            <>
+              <section className="card card-body flex gap-4 wrap" style={{ alignItems: 'center' }}>
+                <span className="avatar avatar-lg" aria-hidden="true">{initiales(`${u.prenom} ${u.nom}`)}</span>
+                <div style={{ flex: '1 1 200px', minWidth: 0, overflowWrap: 'anywhere' }}>
+                  <div className="flex gap-2 wrap" style={{ alignItems: 'center' }}>
+                    <h1 style={{ fontSize: 24 }}>{u.prenom} {u.nom}</h1>
+                    <span className={`badge badge-dot ${u.actif ? 'badge-success' : 'badge-danger'}`}>{u.actif ? 'Actif' : 'Suspendu'}</span>
+                  </div>
+                  <p className="small muted">{[u.courriel, u.telephone].filter(Boolean).join(' · ')}</p>
+                </div>
+                {u.id !== moi && (
+                  <button type="button" className={`btn ${u.actif ? 'btn-danger' : 'btn-primary'}`} onClick={basculer}>
+                    {u.actif ? <Ban size={18} aria-hidden="true" /> : <RotateCcw size={18} aria-hidden="true" />}
+                    {u.actif ? 'Suspendre' : 'Réactiver'}
+                  </button>
+                )}
+              </section>
+              {probleme && <div className="alert alert-danger" role="alert">{probleme}</div>}
 
-      <h1>
-        {utilisateur.prenom} {utilisateur.nom}
-      </h1>
+              <div className="grid grid-4 kpis">
+                <Indicateur icone={Video} teinte="blue" valeur={nombre(r.leconsVues)} libelle="Leçons regardées" />
+                <Indicateur icone={Clock} teinte="green" valeur={duree(r.tempsVisionne)} libelle="Visionnage" />
+                <Indicateur icone={MessageSquare} teinte="violet" valeur={nombre(r.commentaires)} libelle="Commentaires" />
+                <Indicateur icone={CalendarDays} teinte="amber" valeur={u.dateInscription ? formaterDate(u.dateInscription) : '—'} libelle="Inscription" />
+              </div>
 
-      <div className="card">
-        <p>Courriel : {utilisateur.courriel}</p>
-        <p>Téléphone : {utilisateur.telephone ?? '—'}</p>
-        <p>Rôle : {utilisateur.role}</p>
-        <p>Actif : {utilisateur.actif ? 'Oui' : 'Non'}</p>
-        <p>Classe : {utilisateur.classeId ?? '—'}</p>
-        <button className="btn btn-primary" onClick={basculerActif}>
-          {utilisateur.actif ? 'Suspendre' : 'Réactiver'}
-        </button>
-      </div>
-
-      <div className="btn-group">
-        {(['infos', 'historique', 'paiements', 'commentaires'] as const).map((o) => (
-          <button
-            key={o}
-            className={`btn ${onglet === o ? 'btn-primary' : 'btn-secondary'}`}
-            onClick={() => setOnglet(o)}
-          >
-            {o === 'infos' && 'Informations'}
-            {o === 'historique' && 'Historique'}
-            {o === 'paiements' && 'Paiements'}
-            {o === 'commentaires' && 'Commentaires'}
-          </button>
-        ))}
-      </div>
-
-      {onglet === 'infos' && (
-        <div className="card">
-          <p>Établissement : {utilisateur.etablissement ?? '—'}</p>
-          <p>Ville : {utilisateur.ville ?? '—'}</p>
-          <p>Date de naissance : {utilisateur.dateDeNaissance ?? '—'}</p>
-          <p>Langue : {utilisateur.langue}</p>
-          <p>Thème : {utilisateur.theme}</p>
-        </div>
-      )}
-
-      {onglet === 'historique' && (
-        <div className="card">
-          <p>Historique des leçons (dépend de Mvesso-André).</p>
-        </div>
-      )}
-
-      {onglet === 'paiements' && (
-        <div className="card">
-          <p>Paiements de l'élève (dépend de Kouam).</p>
-        </div>
-      )}
-
-      {onglet === 'commentaires' && (
-        <div className="card">
-          <p>Commentaires de l'utilisateur (dépend de Mvesso-André).</p>
-        </div>
-      )}
+              <div className="grid grid-2" style={{ alignItems: 'start' }}>
+                <section className="card">
+                  <div className="tabs" role="tablist">
+                    {ONGLETS.map(([cle, titre]) => (
+                      <button key={cle} type="button" role="tab" aria-selected={onglet === cle} className={`tab${onglet === cle ? ' active' : ''}`} onClick={() => setOnglet(cle)}>
+                        {titre}
+                      </button>
+                    ))}
+                  </div>
+                  {donnees[onglet].length === 0 && <p className="card-body small muted">Rien à afficher.</p>}
+                  {onglet === 'historique' && <LignesHistorique lecons={historique} />}
+                  {onglet === 'paiements' && paiements.map((p) => (
+                    <div className="card-body flex gap-3 wrap" key={p.id} style={{ alignItems: 'center' }}>
+                      <div className="grow">
+                        <strong>{p.formule} · {formaterFcfa(p.montant)}</strong>
+                        <div className="xsmall muted">{LIBELLES_OPERATEUR[p.operateur]} · {p.reference} · {formaterDateHeure(p.date)}</div>
+                      </div>
+                      <BadgeStatutPaiement statut={p.statut} />
+                    </div>
+                  ))}
+                  {onglet === 'commentaires' && commentaires.map((c) => (
+                    <div className="card-body col gap-1" key={c.id}>
+                      <p style={{ overflowWrap: 'anywhere' }}>{c.texte}</p>
+                      <span className="xsmall muted">{c.lecon} · {formaterDateHeure(c.date)} · {STATUTS[c.statut]}</span>
+                    </div>
+                  ))}
+                </section>
+                <section className="card">
+                  <div className="card-header"><h3>Informations du compte</h3></div>
+                  <div className="card-body col gap-3">
+                    {infos.map(([titre, valeur]) => (
+                      <div className="flex gap-3 small" key={titre} style={{ justifyContent: 'space-between' }}>
+                        <span className="muted">{titre}</span><strong style={{ textAlign: 'right' }}>{valeur || '—'}</strong>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+            </>
+          );
+        })()}
+      </EtatsDonnees>
     </div>
   );
 }
