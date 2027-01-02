@@ -10,11 +10,11 @@
 import { Lock, Search } from 'lucide-react';
 import { useCallback, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { adresseMiniature } from '@/src/socle/api/client';
 import { listerFiltres, rechercherLecons } from '../api';
-import EtatsDonnees from '../composants/EtatsDonnees';
+import EtatsDonnees from '@/src/socle/composants/EtatsDonnees';
+import Miniature from '../composants/Miniature';
 import type { Criteres } from '../types';
-import { useDonnees } from '../useDonnees';
+import { useDonnees } from '@/src/socle/hooks/useDonnees';
 
 const CRITERES_VIDES: Criteres = { q: '', page: 0 };
 
@@ -137,17 +137,9 @@ export default function PageRecherche() {
         <div className="grid grid-2">
           {donnees?.resultats.map((l) => (
             <Link key={l.leconId} to={`/eleve/lecons/${l.leconId}`} className="card card-link lesson-card">
-              <div className="thumb t-info">
-                {l.miniature && (
-                  <img
-                    src={adresseMiniature(l.miniature)}
-                    alt=""
-                    loading="lazy"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                )}
+              <Miniature lecon={l}>
                 <span className="dur">{formaterDuree(l.duree)}</span>
-              </div>
+              </Miniature>
               <div className="body">
                 <div className="meta">{l.matiereNom} · {l.chapitreTitre}</div>
                 <h4>{l.titre}</h4>

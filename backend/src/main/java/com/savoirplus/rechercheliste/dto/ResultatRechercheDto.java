@@ -11,5 +11,7 @@ public record ResultatRechercheDto(
         Long chapitreId,
         String chapitreTitre,
         Long matiereId,
-        String matiereNom
+        String matiereNom,
+        String symbole,
+        String couleur
 ) { }

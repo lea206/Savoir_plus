@@ -1,5 +1,7 @@
 package com.savoirplus.rechercheliste.controleur;
 
+import com.savoirplus.rechercheliste.dto.LeconVueDto;
+import com.savoirplus.rechercheliste.service.HistoriqueService;
 import com.savoirplus.rechercheliste.dto.PlusTardDto;
 import java.security.Principal;
 import java.util.List;
@@ -22,7 +24,6 @@ import com.savoirplus.rechercheliste.dto.FiltreChapitreDto;
  * <br>GET /api/recherche
  * <br>GET, POST, DELETE /api/plus-tard
  * <br>GET /api/historique
- * À faire : ajouter @RestController et les méthodes.
  */
 
 @RestController
@@ -31,7 +32,10 @@ public class RechercheListeControleur {                               // la clas
 
     private final RechercheListeService service;                      // le type du champ
 
-    public RechercheListeControleur(RechercheListeService service) {  // le constructeur
+    private final HistoriqueService historique;
+
+    public RechercheListeControleur(RechercheListeService service, HistoriqueService historique) {  // le constructeur
+        this.historique = historique;
         this.service = service;
     }
     @GetMapping("/plus-tard") 
@@ -51,11 +55,7 @@ public class RechercheListeControleur {                               // la clas
         service.retirer(idConnecte(principal), leconId);
     }
 
-    /**
-     * TODO : à remplacer dès qu'Abondo répond.
-     * Principal.getName() donnera l'e-mail de l'élève connecté ; il faudra
-     * en déduire l'id (colonne utilisateur.id). Pour l'instant : id provisoire.
-     */
+    /** Le jeton porte l'id de l'utilisateur, que Spring donne comme nom. */
     private Long idConnecte(Principal principal) {
         return Long.parseLong(principal.getName());
     }
@@ -73,5 +73,11 @@ public class RechercheListeControleur {                               // la clas
     @GetMapping("/recherche/filtres")
     public List<FiltreChapitreDto> filtres() {
         return service.filtres();
+    }
+
+    /** Écran 16 : les leçons déjà regardées par l'élève connecté. */
+    @GetMapping("/historique")
+    public List<LeconVueDto> historique(Principal principal) {
+        return historique.lister(idConnecte(principal));
     }
 }
