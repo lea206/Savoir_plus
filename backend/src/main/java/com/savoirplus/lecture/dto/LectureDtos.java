@@ -51,7 +51,9 @@ public final class LectureDtos {
         String texte,
         OffsetDateTime dateCommentaire,
         Long utilisateurId,
-        boolean estAuteur
+        boolean estAuteur,
+        String auteurNom,
+        String statut
     ) {}
 
     public record RequeteCommentaire(
@@ -79,6 +81,15 @@ public final class LectureDtos {
         long nombreCommentaires,
         ProgressionDto progression,
         List<FichierJointDto> fichiersJoints,
-        List<LeconResumeDto> autresLeconsChapitre
+        List<LeconResumeDto> autresLeconsChapitre,
+        /** Faux si la leçon est réservée et que l'élève n'a pas d'abonnement en cours. */
+        boolean accesAutorise,
+        String matiereNom,
+        String matiereSymbole,
+        String classeNom,
+        String chapitreTitre,
+        List<EtapeVideoDto> planVideo
     ) {}
+
+    public record EtapeVideoDto(int tempsSecondes, String titre) {}
 }

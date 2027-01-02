@@ -3,7 +3,8 @@
 export interface FichierJoint {
   id: number;
   nom: string;
-  chemin: string;
+  /** Adresse dans l'API ; nulle si la leçon est réservée aux abonnés. */
+  chemin: string | null;
   taille: number | null;
 }
 
@@ -32,6 +33,7 @@ export interface Commentaire {
   utilisateurId: number;
   estAuteur: boolean;
   auteurNom?: string;
+  statut: 'PUBLIE' | 'EN_ATTENTE' | 'MASQUE';
 }
 
 export interface EtapePlanVideo {
@@ -59,8 +61,11 @@ export interface LeconDetails {
   progression: Progression | null;
   fichiersJoints: FichierJoint[];
   autresLeconsChapitre: LeconResume[];
+  /** Faux si la leçon est réservée et que l'élève n'est pas abonné (RG-13). */
+  accesAutorise: boolean;
   // Champs facultatifs d'affichage enrichis (catalogue/taxonomie)
   matiereNom?: string;
+  matiereSymbole?: string;
   classeNom?: string;
   chapitreTitre?: string;
   planVideo?: EtapePlanVideo[];

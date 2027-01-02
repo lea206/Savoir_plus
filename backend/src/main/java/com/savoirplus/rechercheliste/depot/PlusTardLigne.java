@@ -17,6 +17,9 @@ public interface PlusTardLigne {
     Boolean getReserveeAbonnes();
     Long getChapitreId();
     String getChapitreTitre();
+    String getMatiereNom();
+    String getSymbole();
+    String getCouleur();
     // OffsetDateTime getDateAjout();
     String getDateAjout();
 }

@@ -6,7 +6,7 @@
 // export {};
 
 import { api } from '@/src/socle/api/client';
-import type { PlusTardLecon } from './types';
+import type { LeconVue, PlusTardLecon } from './types';
 import type { Criteres, FiltreChapitre, ReponseRecherche } from './types';
 
 export const rechercherLecons = (c: Criteres) =>
@@ -21,4 +21,6 @@ export const rechercherLecons = (c: Criteres) =>
 export const listerFiltres = () => api.get<FiltreChapitre[]>('/recherche/filtres');
 
 export const listerPlusTard = () => api.get<PlusTardLecon[]>('/plus-tard');
+export const ajouterPlusTard = (leconId: number) => api.post<void>(`/plus-tard/${leconId}`);
+export const listerHistorique = () => api.get<LeconVue[]>('/historique');
 export const retirerPlusTard = (leconId: number) => api.delete(`/plus-tard/${leconId}`);

@@ -12,4 +12,6 @@ public interface RechercheLigne {
     String getChapitreTitre();
     Long getMatiereId();
     String getMatiereNom();
+    String getSymbole();
+    String getCouleur();
 }

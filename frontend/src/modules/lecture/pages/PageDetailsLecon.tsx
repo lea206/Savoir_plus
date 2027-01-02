@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  Bookmark,
   Calendar,
   CheckCircle2,
   ChevronRight,
@@ -15,6 +14,8 @@ import {
   Play,
   Share2,
 } from 'lucide-react';
+import { adresseApi } from '@/src/socle/api/client';
+import BoutonPlusTard from '@/src/modules/recherche-liste/composants/BoutonPlusTard';
 import { obtenirDetailsLecon } from '../api';
 import type { LeconDetails } from '../types';
 import {
@@ -28,57 +29,6 @@ import {
 } from '../formatage';
 import VignetteLecon from '../composants/VignetteLecon';
 import ListeLeconsChapitre from '../composants/ListeLeconsChapitre';
-
-const LECON_DEMO: LeconDetails = {
-  id: 3,
-  titre: 'Limites et continuité — exercices corrigés',
-  description:
-    'Trois exercices types du bac pour maîtriser le calcul de limites, le prolongement par continuité et le théorème des valeurs intermédiaires. Chaque exercice est résolu étape par étape avec les astuces de rédaction.',
-  enseignant: 'M. Jean Ndzana',
-  objectifs: [
-    'Calculer une limite en levant une forme indéterminée',
-    'Prolonger une fonction par continuité',
-    'Appliquer le théorème des valeurs intermédiaires',
-    'Rédiger une solution complète type bac',
-  ],
-  fichierVideo: null,
-  miniature: null,
-  duree: 980,
-  ordre: 5,
-  reserveeAbonnes: false,
-  datePublication: '2026-12-12T10:00:00',
-  nombreVues: 1284,
-  chapitreId: 2,
-  nombreJaimes: 213,
-  aimeParMoi: true,
-  nombreCommentaires: 3,
-  progression: {
-    leconId: 3,
-    dernierePosition: 343,
-    terminee: false,
-    dateMaj: '2026-12-21T09:15:00',
-  },
-  fichiersJoints: [
-    { id: 1, nom: 'Énoncés des exercices', chemin: '#', taille: 245760 },
-    { id: 2, nom: 'Fiche méthode', chemin: '#', taille: 184320 },
-  ],
-  autresLeconsChapitre: [
-    { id: 1, titre: "Limite d'une fonction en un point", duree: 850, ordre: 1, reserveeAbonnes: false, miniature: null, terminee: true, dernierePosition: 850 },
-    { id: 2, titre: "Limites à l'infini et asymptotes", duree: 1065, ordre: 2, reserveeAbonnes: false, miniature: null, terminee: true, dernierePosition: 1065 },
-    { id: 3, titre: 'Limites et continuité — exercices corrigés', duree: 980, ordre: 5, reserveeAbonnes: false, miniature: null, terminee: false, dernierePosition: 343 },
-    { id: 4, titre: 'Continuité et prolongement', duree: 905, ordre: 4, reserveeAbonnes: true, miniature: null, terminee: false, dernierePosition: 0 },
-  ],
-  matiereNom: 'Mathématiques',
-  classeNom: 'Terminale C',
-  chapitreTitre: 'Ch. 2 · Limites et continuité',
-  planVideo: [
-    { tempsSecondes: 0, titre: 'Introduction et rappels' },
-    { tempsSecondes: 135, titre: 'Exercice 1 : formes indéterminées' },
-    { tempsSecondes: 400, titre: 'Exercice 2 : prolongement par continuité' },
-    { tempsSecondes: 665, titre: 'Exercice 3 : valeurs intermédiaires' },
-    { tempsSecondes: 910, titre: 'Méthode à retenir' },
-  ],
-};
 
 export default function PageDetailsLecon() {
   const { leconId } = useParams();
@@ -146,22 +96,9 @@ export default function PageDetailsLecon() {
         <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm space-y-3">
           <h1 className="text-xl font-bold text-slate-900">Leçon indisponible</h1>
           <p className="text-sm text-slate-600">{erreur}</p>
-          <p className="text-xs text-slate-500">
-            Le serveur Spring Boot n&apos;est peut-être pas encore démarré en local.
-          </p>
           <div className="pt-2 flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setLecon(LECON_DEMO);
-                setErreur(null);
-              }}
-              className="rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 transition-colors"
-            >
-              Voir l&apos;aperçu de démonstration
-            </button>
             <Link
-              to="/eleve/catalogue"
+              to="/eleve/exploration"
               className="rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold px-4 py-2.5 transition-colors"
             >
               Retour au catalogue
@@ -174,8 +111,8 @@ export default function PageDetailsLecon() {
 
   if (!lecon) return null;
 
-  const matiere = lecon.matiereNom || 'Mathématiques';
-  const classe = lecon.classeNom || 'Terminale C';
+  const matiere = lecon.matiereNom ?? '';
+  const classe = lecon.classeNom ?? '';
   const chapitre = lecon.chapitreTitre || `Chapitre ${lecon.chapitreId}`;
   const positionReprise = lecon.progression?.dernierePosition ?? 0;
   const pct = pourcentageProgression(positionReprise, lecon.duree);
@@ -185,7 +122,7 @@ export default function PageDetailsLecon() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         {/* Fil d'Ariane */}
         <nav aria-label="Fil d'Ariane" className="flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 flex-wrap">
-          <Link to="/eleve/catalogue" className="hover:text-blue-600 font-medium">
+          <Link to="/eleve/exploration" className="hover:text-blue-600 font-medium">
             Explorer
           </Link>
           <ChevronRight className="w-3.5 h-3.5 shrink-0" />
@@ -211,11 +148,11 @@ export default function PageDetailsLecon() {
               >
                 <VignetteLecon
                   miniature={lecon.miniature}
+                  symbole={lecon.matiereSymbole}
                   titre={lecon.titre}
                   duree={lecon.duree}
                   reserveeAbonnes={lecon.reserveeAbonnes}
                   taille="grande"
-                  afficherBoutonLecture
                 />
               </button>
 
@@ -267,17 +204,18 @@ export default function PageDetailsLecon() {
                   </p>
                 )}
 
-                {/* Actions visibles directement sur mobile */}
-                <div className="pt-2 flex flex-wrap items-center gap-3 lg:hidden">
+                {/* Actions, comme sur la maquette 13 */}
+                <div className="pt-2 flex flex-wrap items-center gap-3">
                   <Link
                     to={`/eleve/lecons/${lecon.id}/lecture`}
-                    className="flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-5 py-3 shadow-sm transition-colors"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-5 py-3 shadow-sm transition-colors"
                   >
                     <Play className="w-4 h-4 fill-current" />
                     {positionReprise > 0 && !lecon.progression?.terminee
                       ? `Reprendre (${formaterDuree(positionReprise)})`
                       : 'Regarder la leçon'}
                   </Link>
+                  <BoutonPlusTard leconId={lecon.id} className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold px-4 py-3" />
                   <button
                     type="button"
                     onClick={copierLien}
@@ -287,6 +225,23 @@ export default function PageDetailsLecon() {
                     Partager
                   </button>
                 </div>
+                {messagePartage && <p className="text-xs text-emerald-700 font-medium" role="status">{messagePartage}</p>}
+                {lecon.progression && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-slate-500 font-medium">Ta progression</span>
+                      <span className="font-semibold text-slate-800 tabular-nums">
+                        {lecon.progression.terminee ? 'Terminée' : `${pct} %`}
+                      </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${lecon.progression.terminee ? 'bg-emerald-500' : 'bg-blue-600'}`}
+                        style={{ width: `${lecon.progression.terminee ? 100 : pct}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -344,58 +299,6 @@ export default function PageDetailsLecon() {
 
           {/* Colonne latérale PC (sticky) */}
           <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-6">
-            {/* Carte d'action principale PC */}
-            <div className="hidden lg:block bg-white border border-slate-200/80 rounded-2xl shadow-sm p-5 space-y-4">
-              <Link
-                to={`/eleve/lecons/${lecon.id}/lecture`}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-5 py-3 shadow-sm transition-colors"
-              >
-                <Play className="w-4 h-4 fill-current" />
-                {positionReprise > 0 && !lecon.progression?.terminee
-                  ? `Reprendre à ${formaterDuree(positionReprise)}`
-                  : 'Regarder la leçon'}
-              </Link>
-
-              {lecon.progression && (
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-500 font-medium">Ta progression</span>
-                    <span className="font-semibold text-slate-800 tabular-nums">
-                      {lecon.progression.terminee ? 'Terminée' : `${pct} %`}
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${lecon.progression.terminee ? 'bg-emerald-500' : 'bg-blue-600'}`}
-                      style={{ width: `${lecon.progression.terminee ? 100 : pct}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <Link
-                  to="/eleve/ma-liste"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-2.5 transition-colors"
-                >
-                  <Bookmark className="w-4 h-4" />
-                  Plus tard
-                </Link>
-                <button
-                  type="button"
-                  onClick={copierLien}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-2.5 transition-colors"
-                >
-                  <Share2 className="w-4 h-4" />
-                  Partager
-                </button>
-              </div>
-
-              {messagePartage && (
-                <p className="text-xs text-emerald-700 font-medium text-center">{messagePartage}</p>
-              )}
-            </div>
-
             {/* Enseignant */}
             <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm p-5 space-y-3">
               <h2 className="text-sm font-bold text-slate-900">Enseignant</h2>
@@ -420,7 +323,7 @@ export default function PageDetailsLecon() {
                   {lecon.fichiersJoints.map((f) => (
                     <li key={f.id}>
                       <a
-                        href={f.chemin}
+                        href={f.chemin ? adresseApi(f.chemin) : '/eleve/acces-abonnes'}
                         target="_blank"
                         rel="noreferrer"
                         className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/40 px-3.5 py-2.5 transition-colors"
@@ -447,6 +350,7 @@ export default function PageDetailsLecon() {
               lecons={lecon.autresLeconsChapitre}
               leconActiveId={lecon.id}
               matiereNom={matiere}
+              symbole={lecon.matiereSymbole}
               chapitreTitre={chapitre}
               mode="details"
             />

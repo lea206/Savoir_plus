@@ -1,24 +1,28 @@
-import { Lock, Play } from 'lucide-react';
+import { useState } from 'react';
+import { adresseMiniature } from '@/src/socle/api/client';
+import { Lock } from 'lucide-react';
 import { formaterDuree } from '../formatage';
 
 interface VignetteLeconProps {
   miniature?: string | null;
+  /** Symbole de la matière, affiché quand la miniature manque. */
+  symbole?: string;
   titre: string;
   duree?: number | null;
   reserveeAbonnes?: boolean;
   taille?: 'compacte' | 'grande';
-  afficherBoutonLecture?: boolean;
 }
 
 export default function VignetteLecon({
   miniature,
+  symbole,
   titre,
   duree,
   reserveeAbonnes = false,
   taille = 'grande',
-  afficherBoutonLecture = false,
 }: VignetteLeconProps) {
   const estCompacte = taille === 'compacte';
+  const [absente, setAbsente] = useState(false);
 
   return (
     <div
@@ -26,9 +30,10 @@ export default function VignetteLecon({
         estCompacte ? 'w-28 h-16 shrink-0 rounded-xl' : 'w-full aspect-video rounded-2xl'
       } border border-indigo-100/80 flex items-center justify-center group`}
     >
-      {miniature ? (
+      {miniature && !absente ? (
         <img
-          src={miniature}
+          src={adresseMiniature(miniature)}
+          onError={() => setAbsente(true)}
           alt={titre}
           loading="lazy"
           className="w-full h-full object-cover"
@@ -40,16 +45,8 @@ export default function VignetteLecon({
           }`}
           aria-hidden="true"
         >
-          ∫
+          {symbole || titre.slice(0, 2)}
         </span>
-      )}
-
-      {afficherBoutonLecture && (
-        <div className="absolute inset-0 bg-slate-900/10 group-hover:bg-slate-900/20 transition-colors flex items-center justify-center">
-          <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-blue-600 text-white shadow-lg flex items-center justify-center group-hover:scale-105 transition-transform">
-            <Play className="w-6 h-6 sm:w-7 sm:h-7 ml-0.5 fill-current" />
-          </span>
-        </div>
       )}
 
       {reserveeAbonnes && (

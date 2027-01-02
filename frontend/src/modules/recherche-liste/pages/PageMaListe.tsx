@@ -8,16 +8,19 @@
 
 
 // Écran 16 des maquettes : Ma liste et historique
+import Miniature from '../composants/Miniature';
 import { Lock, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { adresseMiniature } from '@/src/socle/api/client';
-import { listerPlusTard, retirerPlusTard } from '../api';
-import EtatsDonnees from '../composants/EtatsDonnees';
-import { useDonnees } from '../useDonnees';
+import { listerHistorique, listerPlusTard, retirerPlusTard } from '../api';
+import LignesHistorique from '../composants/LignesHistorique';
+import EtatsDonnees from '@/src/socle/composants/EtatsDonnees';
+import { useDonnees } from '@/src/socle/hooks/useDonnees';
 
 export default function PageMaListe() {
   const { donnees: liste, erreur, chargement, recharger } = useDonnees(listerPlusTard);
+  const historique = useDonnees(listerHistorique);
+  const [onglet, setOnglet] = useState<'liste' | 'historique'>('liste');
   const [problemeRetrait, setProblemeRetrait] = useState<string | null>(null);
 
   async function retirer(leconId: number) {
@@ -35,19 +38,47 @@ export default function PageMaListe() {
       <div className="page-header">
         <div>
           <h1>Ma liste</h1>
-          <p className="desc">Tes leçons gardées pour plus tard.</p>
+          <p className="desc">Tes leçons gardées pour plus tard et ton historique de visionnage.</p>
         </div>
       </div>
 
       <div className="tabs" role="tablist">
-        <button type="button" className="tab active" role="tab" aria-selected="true">
+        <button
+          type="button"
+          className={`tab${onglet === 'liste' ? ' active' : ''}`}
+          role="tab"
+          aria-selected={onglet === 'liste'}
+          onClick={() => setOnglet('liste')}
+        >
           À regarder plus tard ({liste?.length ?? 0})
+        </button>
+        <button
+          type="button"
+          className={`tab${onglet === 'historique' ? ' active' : ''}`}
+          role="tab"
+          aria-selected={onglet === 'historique'}
+          onClick={() => setOnglet('historique')}
+        >
+          Historique ({historique.donnees?.length ?? 0})
         </button>
       </div>
 
       {problemeRetrait && <div className="alert alert-danger" role="alert">{problemeRetrait}</div>}
 
-      <EtatsDonnees
+      {onglet === 'historique' && (
+        <EtatsDonnees
+          chargement={historique.chargement}
+          erreur={historique.erreur}
+          vide={historique.donnees?.length === 0}
+          titreVide="Aucune leçon regardée"
+          messageVide="Les leçons que tu regardes apparaîtront ici."
+          onReessayer={historique.recharger}
+        >
+          <div className="card"><LignesHistorique lecons={historique.donnees ?? []} /></div>
+        </EtatsDonnees>
+      )}
+
+      {onglet === 'liste' && <EtatsDonnees
         chargement={chargement}
         erreur={erreur}
         vide={liste?.length === 0}
@@ -55,26 +86,18 @@ export default function PageMaListe() {
         messageVide="Ajoute des leçons avec le bouton « Plus tard »."
         onReessayer={recharger}
       >
-        <div className="card">
+        <div className="grid grid-2">
           {liste?.map((lecon) => (
-            <div key={lecon.leconId} className="lesson-row">
+            <div key={lecon.leconId} className="card lesson-row">
               <Link to={`/eleve/lecons/${lecon.leconId}`} className="flex gap-3 grow" style={{ color: 'inherit' }}>
-                <div className="thumb t-info">
-                  {lecon.miniature && (
-                    <img
-                      src={adresseMiniature(lecon.miniature)}
-                      alt=""
-                      loading="lazy"
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    />
-                  )}
+                <Miniature lecon={lecon}>
                   {lecon.reserveeAbonnes && (
                     <span className="lock badge badge-premium"><Lock size={12} aria-hidden="true" /></span>
                   )}
-                </div>
+                </Miniature>
                 <div className="grow">
                   <h4>{lecon.titre}</h4>
-                  <p className="small muted">{lecon.chapitreTitre}</p>
+                  <p className="small muted">{lecon.matiereNom} · {lecon.chapitreTitre}</p>
                 </div>
               </Link>
               <button
@@ -88,7 +111,7 @@ export default function PageMaListe() {
             </div>
           ))}
         </div>
-      </EtatsDonnees>
+      </EtatsDonnees>}
     </div>
   );
 }

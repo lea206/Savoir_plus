@@ -40,6 +40,9 @@ public class RechercheListeService {
                         Boolean.TRUE.equals(l.getReserveeAbonnes()),
                         l.getChapitreId(),
                         l.getChapitreTitre(),
+                        l.getMatiereNom(),
+                        l.getSymbole(),
+                        l.getCouleur(),
                         l.getDateAjout()))
                 .toList();
     }
@@ -87,7 +90,7 @@ public class RechercheListeService {
                         l.getLeconId(), l.getTitre(), l.getMiniature(), l.getStatut(),
                         Boolean.TRUE.equals(l.getReserveeAbonnes()), l.getDuree(),
                         l.getChapitreId(), l.getChapitreTitre(),
-                        l.getMatiereId(), l.getMatiereNom()))
+                        l.getMatiereId(), l.getMatiereNom(), l.getSymbole(), l.getCouleur()))
                 .toList();
 
         return new ReponseRechercheDto(liste, pageSure, tailleSure,

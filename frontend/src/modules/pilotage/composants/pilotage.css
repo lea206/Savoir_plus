@@ -1,0 +1,41 @@
+/* Couleurs des maquettes. La 2e courbe est aussi en pointillé, pour ne pas dépendre de la couleur seule. */
+.pil { --serie-1: #2563EB; --serie-2: #0EA5E9; --part-1: #2563EB; --part-2: #0B1F44; --part-3: #38BDF8; }
+[data-theme="dark"] .pil { --serie-1: #3B82F6; --serie-2: #38BDF8; --part-1: #3B82F6; --part-2: #BFDBFE; --part-3: #0E7490; }
+
+.pil-deux { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.pil .grid-3, .pil .grid-4 { align-items: stretch; }
+.pil-graphe { position: relative; }
+.pil-graphe svg { display: block; width: 100%; height: 240px; overflow: visible; }
+.pil-graphe text { font-size: 12px; fill: var(--text-3); font-variant-numeric: tabular-nums; }
+.pil-graphe .grille { stroke: var(--border); stroke-width: 1; }
+.pil-graphe .repere { stroke: var(--border-strong); stroke-width: 1; }
+.pil-graphe .trait { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.pil-graphe .point { stroke: var(--surface); stroke-width: 2; }
+.pil-bulle { position: absolute; top: 0; z-index: 2; pointer-events: none; padding: 8px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 12.5px; white-space: nowrap; }
+.pil-legende { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--text-2); }
+.pil-legende i, .pil-bulle i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.pil-table summary { cursor: pointer; font-size: 13px; color: var(--text-2); margin-top: 12px; }
+.pil-table .table-wrap { max-height: 220px; overflow: auto; }
+
+.pil-barres { display: flex; flex-direction: column; gap: 14px; }
+.pil-barres .ligne { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; margin-bottom: 6px; }
+.pil-barres .progress > span { background: var(--serie-1); }
+.pil-anneau { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.pil-anneau svg { width: 136px; height: 136px; flex-shrink: 0; }
+.pil-anneau .total { font: 700 24px var(--font-title); fill: var(--text); }
+.pil-anneau .unite { font-size: 12px; fill: var(--text-3); }
+.pil-colonnes { display: flex; align-items: flex-end; gap: 12px; height: 220px; }
+.pil-colonnes > div { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
+.pil-colonnes i { display: block; width: 100%; max-width: 44px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--primary-100); }
+.pil-colonnes > div:first-child i { background: var(--serie-1); }
+.pil-colonnes span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.pil-evenement { display: flex; gap: 12px; align-items: flex-start; padding: 12px 20px; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+.pil-evenement:last-child { border-bottom: 0; }
+.pil-evenement .ic { width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.pil-evenement time { margin-left: auto; white-space: nowrap; color: var(--text-3); font-size: 12px; }
+.pil-vignette { width: 40px; height: 36px; flex-shrink: 0; font-size: 16px; }
+.pil-citation { padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface-2); overflow-wrap: anywhere; white-space: pre-wrap; }
+.pil-regle { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 14px; }
+
+@media (max-width: 1024px) { .pil-deux { grid-template-columns: minmax(0, 1fr); } }

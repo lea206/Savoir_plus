@@ -6,7 +6,7 @@ import com.savoirplus.pilotage.entite.Signalement;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
+import com.savoirplus.socle.erreur.ErreurMetier;
 
 /**
  * Module pilotage (Tchouli) : logique de signalement minimaliste
@@ -17,30 +17,35 @@ public class PilotageService {
 
     private final SignalementDepot signalementDepot;
     private final CommentaireDepot commentaireDepot;
+    private final ModerationService moderation;
 
-    public PilotageService(SignalementDepot signalementDepot, CommentaireDepot commentaireDepot) {
+    public PilotageService(SignalementDepot signalementDepot, CommentaireDepot commentaireDepot, ModerationService moderation) {
         this.signalementDepot = signalementDepot;
         this.commentaireDepot = commentaireDepot;
+        this.moderation = moderation;
     }
 
     @Transactional
     public Signalement signalerCommentaire(Long commentaireId, Long utilisateurId, String motifBrut) {
         if (utilisateurId == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Connexion requise.");
+            throw new ErreurMetier(HttpStatus.UNAUTHORIZED, "Connexion requise.");
         }
         if (!commentaireDepot.existsById(commentaireId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Commentaire introuvable.");
+            throw new ErreurMetier(HttpStatus.NOT_FOUND, "Commentaire introuvable.");
         }
         if (signalementDepot.existsByCommentaireIdAndUtilisateurId(commentaireId, utilisateurId)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Vous avez déjà signalé ce commentaire.");
+            throw new ErreurMetier(HttpStatus.CONFLICT, "Vous avez déjà signalé ce commentaire.");
         }
-        String motif = motifBrut == null ? "" : motifBrut.trim();
-        if (motif.isEmpty()) {
-            motif = "Contenu inapproprié";
-        }
-        if (motif.length() > 255) {
-            motif = motif.substring(0, 255);
-        }
-        return signalementDepot.save(new Signalement(motif, commentaireId, utilisateurId));
+        String motif = motifBrut == null ? "" : motifBrut.trim().toUpperCase();
+        motif = switch (motif) {
+            case Signalement.MOTIF_SPAM,
+                 Signalement.MOTIF_PROPOS_DEPLACES,
+                 Signalement.MOTIF_LIEN_EXTERNE,
+                 Signalement.MOTIF_ERREUR_SIGNALEE -> motif;
+            default -> Signalement.MOTIF_PROPOS_DEPLACES;
+        };
+        Signalement signalement = signalementDepot.saveAndFlush(new Signalement(motif, commentaireId, utilisateurId));
+        moderation.masquerSiSeuilAtteint(commentaireId);
+        return signalement;
     }
 }

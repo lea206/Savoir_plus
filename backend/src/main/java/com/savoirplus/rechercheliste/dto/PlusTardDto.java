@@ -13,6 +13,9 @@ public record PlusTardDto(
         boolean reserveeAbonnes,
         Long chapitreId,
         String chapitreTitre,
+        String matiereNom,
+        String symbole,
+        String couleur,
         // OffsetDateTime dateAjout
         String dateAjout
 ) { }

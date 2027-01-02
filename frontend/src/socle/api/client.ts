@@ -86,6 +86,9 @@ export const api = {
   delete: <T = void>(chemin: string) => appeler<T>('DELETE', adresse(chemin)),
 };
 
+/** Adresse complète d'un chemin de l'API, pour une vidéo ou un fichier à télécharger. */
+export const adresseApi = (chemin: string) => ADRESSE + chemin;
+
 /** Adresse d'une miniature à partir de la colonne lecon.miniature, par exemple miniatures/maths/limites.jpg. */
 export const adresseMiniature = (chemin: string) =>
   `${ADRESSE.replace(/\/api$/, '')}/medias/miniatures/${chemin.replace(/^miniatures\//, '').split('/').map(encodeURIComponent).join('/')}`;

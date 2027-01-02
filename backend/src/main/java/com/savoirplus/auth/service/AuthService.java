@@ -17,6 +17,7 @@ import com.savoirplus.auth.entite.Role;
 import com.savoirplus.auth.entite.Utilisateur;
 import com.savoirplus.socle.erreur.ErreurMetier;
 import com.savoirplus.socle.securite.ServiceJeton;
+import com.savoirplus.utilisateurs.depot.ParametresPlateformeDepot;
 
 import java.security.SecureRandom;
 import java.time.temporal.ChronoUnit;
@@ -43,6 +44,7 @@ public class AuthService {
         private final JetonReinitialisationDepot jetonsReinitialisation;
         private final String adresseFrontend;
         private final ClassesInscription classes;
+        private final ParametresPlateformeDepot parametres;
         
 
 	public AuthService(
@@ -51,7 +53,8 @@ public class AuthService {
                 ServiceJeton jetons,
                 JetonReinitialisationDepot jetonsReinitialisation,
                 @Value("${savoirplus.cors.origines}") String adresseFrontend,
-                ClassesInscription classes
+                ClassesInscription classes,
+                ParametresPlateformeDepot parametres
         ) {
 	    this.utilisateurs = utilisateurs;
             this.encodeur = encodeur;
@@ -59,6 +62,7 @@ public class AuthService {
             this.jetonsReinitialisation = jetonsReinitialisation;
             this.adresseFrontend = adresseFrontend;
             this.classes = classes;
+            this.parametres = parametres;
 
 	}
 
@@ -78,6 +82,10 @@ public class AuthService {
 
 	@Transactional
 	public ReponseSession inscription(InscriptionDemande demande) {
+		boolean fermees = parametres.findById(1).map(p -> !p.getInscriptionsOuvertes()).orElse(false);
+		if (fermees) {
+			throw ErreurMetier.interdit("Les inscriptions sont fermées pour le moment.");
+		}
 		String courriel = normaliser(demande.courriel());
 		if (utilisateurs.existsByCourriel(courriel)) {
 			throw ErreurMetier.conflit("Un compte existe déjà avec ce courriel.");

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Gauge, Wifi } from 'lucide-react';
-import { formaterDuree, pourcentageProgression } from '../formatage';
+import { pourcentageProgression } from '../formatage';
 
 interface LecteurVideoProps {
   src: string | null;
@@ -125,9 +125,7 @@ export default function LecteurVideo({
           <div className="px-6 text-center text-slate-200 max-w-md space-y-2">
             <p className="text-base font-semibold">Vidéo en attente de dépôt</p>
             <p className="text-xs text-slate-400">
-              Aucun fichier MP4 n&apos;est encore rattaché à cette leçon. Dès que le module
-              gestion-lecons aura envoyé la vidéo, la lecture reprendra automatiquement à{' '}
-              {formaterDuree(positionInitiale)}.
+              La vidéo de cette leçon n&apos;est pas encore en ligne. Reviens un peu plus tard.
             </p>
           </div>
         )}

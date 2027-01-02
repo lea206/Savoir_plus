@@ -13,10 +13,10 @@ interface SectionCommentairesProps {
 
 const LIMITE_CARACTERES = 500;
 const MOTIFS_SIGNALEMENT = [
-  'Spam ou publicité',
-  'Propos déplacés',
-  'Lien externe suspect',
-  'Erreur signalée dans la réponse',
+  ['SPAM', 'Spam ou publicité'],
+  ['PROPOS_DEPLACES', 'Propos déplacés'],
+  ['LIEN_EXTERNE', 'Lien externe suspect'],
+  ['ERREUR_SIGNALEE', 'Erreur signalée dans la réponse'],
 ];
 
 export default function SectionCommentaires({
@@ -30,7 +30,7 @@ export default function SectionCommentaires({
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [commentaireASignaler, setCommentaireASignaler] = useState<number | null>(null);
-  const [motifSelectionne, setMotifSelectionne] = useState(MOTIFS_SIGNALEMENT[0]);
+  const [motifSelectionne, setMotifSelectionne] = useState(MOTIFS_SIGNALEMENT[0][0]);
   const [messageSignalement, setMessageSignalement] = useState<string | null>(null);
 
   const restants = LIMITE_CARACTERES - texte.length;
@@ -144,6 +144,7 @@ export default function SectionCommentaires({
                       </p>
                       <p className="text-xs text-slate-500">
                         {formaterDateFr(c.dateCommentaire)}
+                        {c.statut === 'EN_ATTENTE' && ' · En attente de validation'}
                       </p>
                     </div>
                   </div>
@@ -186,9 +187,9 @@ export default function SectionCommentaires({
                       onChange={(e) => setMotifSelectionne(e.target.value)}
                       className="text-xs rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-slate-800"
                     >
-                      {MOTIFS_SIGNALEMENT.map((m) => (
-                        <option key={m} value={m}>
-                          {m}
+                      {MOTIFS_SIGNALEMENT.map(([code, libelle]) => (
+                        <option key={code} value={code}>
+                          {libelle}
                         </option>
                       ))}
                     </select>

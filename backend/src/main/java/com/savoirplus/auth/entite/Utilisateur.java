@@ -106,6 +106,8 @@ public class Utilisateur {
         return courriel;
     }
 
+    /** Jamais envoyé au navigateur. */
+    @com.fasterxml.jackson.annotation.JsonIgnore
     public String getMotDePasseHache() {
         return motDePasseHache;
     }

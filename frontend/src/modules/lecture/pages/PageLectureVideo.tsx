@@ -1,10 +1,9 @@
 // Écran 14 des maquettes : Lecture vidéo et commentaires (version PC + responsive)
 // Module lecture — Mvesso-André
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
-  Bookmark,
   ChevronRight,
   Heart,
   Play,
@@ -21,76 +20,13 @@ import {
 } from '../api';
 import type { Commentaire, LeconDetails } from '../types';
 import { formaterDateFr, formaterDuree, formaterNombre, initiales } from '../formatage';
+import { adresseApi } from '@/src/socle/api/client';
+import BoutonPlusTard from '@/src/modules/recherche-liste/composants/BoutonPlusTard';
 import LecteurVideo from '../composants/LecteurVideo';
 import SectionCommentaires from '../composants/SectionCommentaires';
 import ListeLeconsChapitre from '../composants/ListeLeconsChapitre';
 
 type OngletActif = 'description' | 'plan' | 'commentaires';
-
-const LECON_DEMO: LeconDetails = {
-  id: 3,
-  titre: 'Limites et continuité — exercices corrigés',
-  description:
-    'Trois exercices types du bac pour maîtriser le calcul de limites, le prolongement par continuité et le théorème des valeurs intermédiaires. Mets la vidéo en pause pour chercher avant la correction.',
-  enseignant: 'M. Jean Ndzana',
-  objectifs: [
-    'Calculer une limite en levant une forme indéterminée',
-    'Prolonger une fonction par continuité',
-  ],
-  fichierVideo: null,
-  miniature: null,
-  duree: 980,
-  ordre: 5,
-  reserveeAbonnes: false,
-  datePublication: '2026-12-12T10:00:00',
-  nombreVues: 1284,
-  chapitreId: 2,
-  nombreJaimes: 213,
-  aimeParMoi: false,
-  nombreCommentaires: 2,
-  progression: {
-    leconId: 3,
-    dernierePosition: 343,
-    terminee: false,
-    dateMaj: '2026-12-21T09:15:00',
-  },
-  fichiersJoints: [],
-  autresLeconsChapitre: [
-    { id: 1, titre: "Limite d'une fonction en un point", duree: 850, ordre: 1, reserveeAbonnes: false, miniature: null, terminee: true, dernierePosition: 850 },
-    { id: 2, titre: "Limites à l'infini et asymptotes", duree: 1065, ordre: 2, reserveeAbonnes: false, miniature: null, terminee: true, dernierePosition: 1065 },
-    { id: 3, titre: 'Limites et continuité — exercices corrigés', duree: 980, ordre: 5, reserveeAbonnes: false, miniature: null, terminee: false, dernierePosition: 343 },
-    { id: 4, titre: 'Continuité et prolongement', duree: 905, ordre: 4, reserveeAbonnes: true, miniature: null, terminee: false, dernierePosition: 0 },
-  ],
-  matiereNom: 'Mathématiques',
-  classeNom: 'Terminale C',
-  chapitreTitre: 'Chapitre 2 · Limites et continuité',
-  planVideo: [
-    { tempsSecondes: 0, titre: 'Introduction et rappels' },
-    { tempsSecondes: 135, titre: 'Exercice 1 : formes indéterminées' },
-    { tempsSecondes: 400, titre: 'Exercice 2 : prolongement par continuité' },
-    { tempsSecondes: 665, titre: 'Exercice 3 : valeurs intermédiaires' },
-    { tempsSecondes: 910, titre: 'Méthode à retenir' },
-  ],
-};
-
-const COMMENTAIRES_DEMO: Commentaire[] = [
-  {
-    id: 1,
-    texte: 'Explication très claire sur les formes indéterminées, merci beaucoup !',
-    dateCommentaire: '2026-12-19T14:20:00',
-    utilisateurId: 2,
-    estAuteur: true,
-    auteurNom: 'Aïcha Mballa',
-  },
-  {
-    id: 2,
-    texte: 'À 6 min 40, est-ce que le prolongement par continuité marche aussi si la limite est infinie ?',
-    dateCommentaire: '2026-12-20T18:05:00',
-    utilisateurId: 7,
-    estAuteur: false,
-    auteurNom: 'Junior Kamdem',
-  },
-];
 
 export default function PageLectureVideo() {
   const { leconId } = useParams();
@@ -100,7 +36,6 @@ export default function PageLectureVideo() {
 
   const [lecon, setLecon] = useState<LeconDetails | null>(null);
   const [commentaires, setCommentaires] = useState<Commentaire[]>([]);
-  const [modeDemo, setModeDemo] = useState(false);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState<string | null>(null);
   const [onglet, setOnglet] = useState<OngletActif>('description');
@@ -113,7 +48,6 @@ export default function PageLectureVideo() {
     let actif = true;
     setChargement(true);
     setErreur(null);
-    setModeDemo(false);
 
     Promise.all([obtenirDetailsLecon(idNumerique), listerCommentaires(idNumerique)])
       .then(([details, liste]) => {
@@ -136,24 +70,15 @@ export default function PageLectureVideo() {
 
   const sauvegarderPosition = useCallback(
     (position: number) => {
-      if (!lecon || modeDemo) return;
-      enregistrerProgression(lecon.id, position).catch(() => {
+      enregistrerProgression(idNumerique, position).catch(() => {
         // La sauvegarde échouera silencieusement si l'utilisateur est hors ligne.
       });
     },
-    [lecon, modeDemo]
+    [idNumerique]
   );
 
   const basculerJAime = async () => {
     if (!lecon || actionJaimeEnCours) return;
-    if (modeDemo) {
-      setLecon({
-        ...lecon,
-        aimeParMoi: !lecon.aimeParMoi,
-        nombreJaimes: lecon.nombreJaimes + (lecon.aimeParMoi ? -1 : 1),
-      });
-      return;
-    }
 
     setActionJaimeEnCours(true);
     try {
@@ -170,18 +95,6 @@ export default function PageLectureVideo() {
 
   const gererAjoutCommentaire = async (texte: string) => {
     if (!lecon) return;
-    if (modeDemo) {
-      const nouveau: Commentaire = {
-        id: Date.now(),
-        texte,
-        dateCommentaire: new Date().toISOString(),
-        utilisateurId: 2,
-        estAuteur: true,
-        auteurNom: 'Moi (aperçu)',
-      };
-      setCommentaires((prev) => [nouveau, ...prev]);
-      return;
-    }
     const cree = await ajouterCommentaire(lecon.id, texte);
     setCommentaires((prev) => [cree, ...prev]);
     setLecon({ ...lecon, nombreCommentaires: lecon.nombreCommentaires + 1 });
@@ -189,17 +102,12 @@ export default function PageLectureVideo() {
 
   const gererSuppressionCommentaire = async (commentaireId: number) => {
     if (!lecon) return;
-    if (modeDemo) {
-      setCommentaires((prev) => prev.filter((c) => c.id !== commentaireId));
-      return;
-    }
     await supprimerCommentaire(lecon.id, commentaireId);
     setCommentaires((prev) => prev.filter((c) => c.id !== commentaireId));
     setLecon({ ...lecon, nombreCommentaires: Math.max(0, lecon.nombreCommentaires - 1) });
   };
 
   const gererSignalement = async (commentaireId: number, motif: string) => {
-    if (modeDemo) return;
     await signalerCommentaire(commentaireId, motif);
   };
 
@@ -223,22 +131,7 @@ export default function PageLectureVideo() {
         <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm space-y-3">
           <h1 className="text-xl font-bold text-slate-900">Impossible d&apos;ouvrir la lecture</h1>
           <p className="text-sm text-slate-600">{erreur}</p>
-          <p className="text-xs text-slate-500">
-            Vérifie que l&apos;API Spring Boot tourne sur le port 8080.
-          </p>
           <div className="pt-2 flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setModeDemo(true);
-                setLecon(LECON_DEMO);
-                setCommentaires(COMMENTAIRES_DEMO);
-                setErreur(null);
-              }}
-              className="rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 transition-colors"
-            >
-              Ouvrir l&apos;aperçu de démonstration
-            </button>
             <Link
               to={`/eleve/lecons/${idNumerique}`}
               className="rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold px-4 py-2.5 transition-colors"
@@ -252,9 +145,11 @@ export default function PageLectureVideo() {
   }
 
   if (!lecon) return null;
+  // RG-13 : le serveur ne donne pas la vidéo d'une leçon réservée à un élève non abonné.
+  if (!lecon.accesAutorise) return <Navigate to="/eleve/acces-abonnes" replace />;
 
-  const matiere = lecon.matiereNom || 'Mathématiques';
-  const classe = lecon.classeNom || 'Terminale C';
+  const matiere = lecon.matiereNom ?? '';
+  const classe = lecon.classeNom ?? '';
   const chapitre = lecon.chapitreTitre || `Chapitre ${lecon.chapitreId}`;
 
   return (
@@ -262,7 +157,7 @@ export default function PageLectureVideo() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
         {/* Fil d'Ariane */}
         <nav aria-label="Fil d'Ariane" className="flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 flex-wrap">
-          <Link to="/eleve/catalogue" className="hover:text-blue-600 font-medium">
+          <Link to="/eleve/exploration" className="hover:text-blue-600 font-medium">
             Explorer
           </Link>
           <ChevronRight className="w-3.5 h-3.5 shrink-0" />
@@ -280,7 +175,7 @@ export default function PageLectureVideo() {
           {/* Colonne vidéo + onglets */}
           <div className="lg:col-span-8 space-y-5">
             <LecteurVideo
-              src={lecon.fichierVideo}
+              src={lecon.fichierVideo && adresseApi(lecon.fichierVideo)}
               titre={lecon.titre}
               dureeTotale={lecon.duree}
               positionInitiale={lecon.progression?.dernierePosition ?? 0}
@@ -334,13 +229,7 @@ export default function PageLectureVideo() {
                     <span>J&apos;aime · {formaterNombre(lecon.nombreJaimes)}</span>
                   </button>
 
-                  <Link
-                    to="/eleve/ma-liste"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold px-4 py-2 transition-colors"
-                  >
-                    <Bookmark className="w-4 h-4" />
-                    Plus tard
-                  </Link>
+                  <BoutonPlusTard leconId={lecon.id} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold px-4 py-2 transition-colors" />
 
                   <Link
                     to={`/eleve/lecons/${lecon.id}`}
@@ -446,6 +335,7 @@ export default function PageLectureVideo() {
               lecons={lecon.autresLeconsChapitre}
               leconActiveId={lecon.id}
               matiereNom={matiere}
+              symbole={lecon.matiereSymbole}
               chapitreTitre={chapitre}
               mode="lecture"
             />

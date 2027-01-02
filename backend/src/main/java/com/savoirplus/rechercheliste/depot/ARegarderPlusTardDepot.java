@@ -31,10 +31,14 @@ public interface ARegarderPlusTardDepot
                    l.reservee_abonnes AS "reserveeAbonnes",
                    c.id               AS "chapitreId",
                    c.titre            AS "chapitreTitre",
+                   m.nom              AS "matiereNom",
+                   m.symbole          AS "symbole",
+                   m.couleur          AS "couleur",
                    CAST(p.date_ajout AS TEXT) AS "dateAjout"
             FROM a_regarder_plus_tard p
             JOIN lecon l    ON l.id = p.lecon_id
             JOIN chapitre c ON c.id = l.chapitre_id
+            JOIN matiere  m ON m.id = c.matiere_id
             WHERE p.utilisateur_id = :utilisateurId
               AND l.statut IN ('PUBLIEE')
               AND c.statut = 'PUBLIE'
@@ -63,11 +67,13 @@ public interface ARegarderPlusTardDepot
                    c.id               AS "chapitreId",
                    c.titre            AS "chapitreTitre",
                    m.id               AS "matiereId",
-                   m.nom              AS "matiereNom"
+                   m.nom              AS "matiereNom",
+                   m.symbole          AS "symbole",
+                   m.couleur          AS "couleur"
             FROM lecon l
             JOIN chapitre c ON c.id = l.chapitre_id
             JOIN matiere  m ON m.id = c.matiere_id
-            WHERE l.statut IN ('PUBLIEE', 'MASQUEE')
+            WHERE l.statut IN ('PUBLIEE')
               AND c.statut = 'PUBLIE'
               AND (CAST(:motif AS TEXT) IS NULL
                    OR l.titre ILIKE CAST(:motif AS TEXT)
@@ -80,7 +86,7 @@ public interface ARegarderPlusTardDepot
             SELECT COUNT(*)
             FROM lecon l
             JOIN chapitre c ON c.id = l.chapitre_id
-            WHERE l.statut IN ('PUBLIEE', 'MASQUEE')
+            WHERE l.statut IN ('PUBLIEE')
               AND c.statut = 'PUBLIE'
               AND (CAST(:motif AS TEXT) IS NULL
                    OR l.titre ILIKE CAST(:motif AS TEXT)
