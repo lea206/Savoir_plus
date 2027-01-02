@@ -2,6 +2,7 @@
 //   import { api } from '@/src/socle/api/client';
 //   export const lireLecon = (id: number) => api.get<Lecon>(`/lecons/${id}`);
 import { fermerSession, obtenirSession } from '../session/session';
+import { debutAppel, finAppel } from './chargement';
 
 const ADRESSE = (import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api').replace(/\/$/, '');
 
@@ -30,7 +31,17 @@ function adresse(chemin: string, parametres: Parametres = {}) {
   return ADRESSE + chemin + (suite ? `?${suite}` : '');
 }
 
+/** Compte les appels en cours : la barre de chargement s'affiche tant qu'il y en a. */
 async function appeler<T>(methode: string, url: string, corps?: unknown): Promise<T> {
+  debutAppel();
+  try {
+    return await executer<T>(methode, url, corps);
+  } finally {
+    finAppel();
+  }
+}
+
+async function executer<T>(methode: string, url: string, corps?: unknown): Promise<T> {
   const entetes: Record<string, string> = { Accept: 'application/json' };
   // Connexion et inscription : pas de jeton, sinon une ancienne session expirée les ferait refuser.
   const jeton = url.startsWith(`${ADRESSE}/auth/`) ? undefined : obtenirSession()?.jeton;
